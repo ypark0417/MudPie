@@ -27,13 +27,84 @@ The Mud Pie Effect is a real-time audio plugin consisting of an OTT compressor, 
 - Classes
 - Inheritance
 - Polymorphism
+    - `AudioEffect` base class defines a common processing interface for all DSP effects
+        - `OTT`, `Delay`, `Limiter` inherit from `AudioEffect` and override the same `process()` function with their own DSP implementation
+    - `EffectChain` stores and processes different effects through `AudioEffect` pointers, allowing the effects to be handled uniformly
 - Smart pointers (`std::unique_ptr`)
+    - Manage lifetime of dynamically created `AudioEffect` and `EffectChain` objects
+
 
 **DSP algorithms to implement**
-- OTT-style compressor
-- Feedback delay
-- Limiter
-- Basic waveform oscillator (stretch goal)
+#### OTT Compressor
+Linkwitz-Riley crossover filters
+- 3 bands (Low, Mid, High)
+    - Low/Mid crossover: 200 Hz
+    - Mid/High crossover: 2 kHz
+
+Envelope
+- RMS detection
+- Attack range: 0.1–50 ms (default = 10 ms)
+- Release range: 10–500 ms (default = 100 ms)
+
+Compression
+- Each frequency band uses both downward and upward compression
+
+- **Downward compression:** Signals above the downward threshold are attenuated according to the compression ratio
+    - L_out = T + (L_in - T) / R
+    - G_dB = L_out - L_in
+- **Upward compression:** Signals below the upward threshold are amplified toward the threshold, reducing the dynamic range from below, according to the compression ratio
+    - L_out = T + R * (L_in - T), where 0 < R < 1
+    - G_dB = L_out - L_in
+- **Linear gain conversion:** The calculated dB gain is converted to linear gain before being applied to the audio.
+    - g = 10^(G_dB / 20)
+    - y[n] = g[n] * x[n]
+- **Recombination:** The processed Low, Mid, and High bands are summed back together after compression.
+    - y[n] = y_L[n] + y_M[n] + y_H[n]
+
+#### Feedback Delay
+Delay Buffer
+- Circular buffer stores previous audio samples
+- Delay time range: 1–1000 ms
+- Delay time is converted from seconds to samples
+    - D = delayTimeSeconds * sampleRate
+- The delayed sample is read from an earlier position in the circular buffer
+    - readPosition = writePosition - D
+
+Feedback
+- A portion of the delayed signal is fed back into the delay buffer to create repeating echoes
+- Feedback range: 0–0.95 (default = 0.5)
+- The current input is combined with the scaled delayed signal before being written into the buffer
+    - buffer[n] = x[n] + feedback * d[n]
+        - x[n] = current input sample
+        - d[n] = delayed sample
+
+Wet/Dry Mix
+- The original input signal and delayed signal are mixed together at the output
+- Wet range: 0–1 (default = 0.5)
+- Dry range: 0–1 (default = 1.0)
+    - y[n] = dry * x[n] + wet * d[n]
+
+#### Limiter
+Envelope
+- Peak detection
+- Attack range: 0.1–10 ms (default = 1 ms)
+- Release range: 10–500 ms (default = 100 ms)
+
+Limiting
+- Signals above the threshold are attenuated so that the output does not exceed the target level
+- Ratio: fixed at ∞:1
+- When the detected input level exceeds the threshold:
+    - L_out = T
+    - G_dB = L_out - L_in
+- Linear gain conversion
+    - g = 10^(G_dB / 20)
+- Apply the gain reduction to the signal:
+    - y[n] = g[n] * x[n]
+
+Gain Smoothing
+- The calculated gain is smoothed using attack and release times rather than changing instantaneously
+    - Attack controls how quickly gain reduction is applied when the signal exceeds the threshold
+    -  Release controls how quickly the gain returns toward 1.0 after the signal falls below the threshold
 
 
 ### Architecture Overview:
@@ -41,10 +112,15 @@ The Mud Pie Effect is a real-time audio plugin consisting of an OTT compressor, 
 **Class hierarchy design**
 - `PluginProcessor`
 - `PluginEditor`
-- `OTT`
-- `Delay`
-- `Limiter`
-- `EffectChain` (OTT + Delay)
+- `AudioEffect`
+    - `OTT`
+    - `Delay`
+    - `Limiter`
+- `EffectChain`
+    - Stores `AudioEffect` objects through base class pointers
+    - Processes effects sequentially through their shared `process()` interface
+        - ott.process(buffer)
+        - delay.process(buffer)
 - Multiple `EffectChain` objects managed dynamically
 - `Oscillator` (stretch goal)
 
@@ -86,11 +162,11 @@ Output
 - Working JUCE plugin
 - OTT-style compressor (not a full multiband OTT, but a simplified OTT-style compressor)
 - Delay with feedback control
+- Limiter at the end of the effect chain
 - Basic parameter controls
 - Real-time processing of the host audio input
 
 **BETTER:**
-- Limiter at the end of the effect chain
 - User-configurable number of OTT → Delay chains
 - GUI with parameter sliders
 - Stable real-time processing with multiple effect chains
@@ -208,6 +284,7 @@ Output
 - Implement a simplified OTT-style compressor
 - Limit the maximum number of effect chains
 - Remove stretch goals if necessary
+- Utilize pre-existing JUCE classes 
 
 ### Knowledge Gaps:
 
@@ -215,6 +292,7 @@ Output
 - OTT-style compressor implementation
     - Multi-band compressor
     - Upward compression
+    - Crossover filters
 - Feedback delay implementation
 - JUCE parameter management
 - Thread-safe audio programming
@@ -229,7 +307,9 @@ Output
     - [Valentine Compressor](https://github.com/tote-bag-labs/valentine)
 - Open source JUCE libraries, plugins and utilities.
     - [awesome-juce](https://github.com/sudara/awesome-juce)
+    - [juce::dsp::LinkwitzRileyFilter](https://docs.juce.com/develop/namespacejuce_1_1dsp.html#ab4c70b6b5b217331dc0f0faedae4c4d7)
 - Tutorials:
+    - [JUCE Tutorials](https://juce.com/learn/tutorials/)
     - [3-Band Compressor](https://www.youtube.com/watch?v=Mo0Oco3Vimo)
     - [Delay Feedback](https://www.youtube.com/watch?v=eVg7EVmWBsE)
 
