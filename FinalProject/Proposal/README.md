@@ -303,6 +303,8 @@ Output
 - Course materials
     - Compression
     - Delay
+- JUCE classes
+    - [JUCE Class Index](https://docs.juce.com/master/classes.html)
 - JUCE example projects
     - [Valentine Compressor](https://github.com/tote-bag-labs/valentine)
 - Open source JUCE libraries, plugins and utilities.

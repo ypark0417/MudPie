@@ -5,7 +5,7 @@
 - Algorithm explanations that clarified concepts
 - Debugging suggestions that revealed issues
 
-### Exchange 1: OTT DSP
+### Exchange 1: Understanding OTT DSP
 
 **Q:** What is the dsp mechanism of an OTT compressor?  
 
@@ -73,7 +73,7 @@ Crossover Filters
     - y[n] = y_L[n] + y_M[n] + y_H[n]
 
 
-### Exchange 2: Feedback Delay DSP
+### Exchange 2: Understanding Feedback Delay DSP
 
 **Q:** "Could you outline the dsp mechanism of a delay effect with feedback?"
 
