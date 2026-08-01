@@ -7,11 +7,11 @@
 
 ### Exchange 1: Understanding OTT DSP
 
-**Q:** What is the dsp mechanism of an OTT compressor?  
+**Prompt:** What is the dsp mechanism of an OTT compressor?  
 
-**A:** An OTT compressor is essentially a multiband, upward + downward compressor.
+**Response Summary:** An OTT compressor is essentially a multiband, upward + downward compressor.
 
-#### Notes:
+#### What I Learned:
 #### DSP Mental Model
 ```
 Input
@@ -75,11 +75,11 @@ Crossover Filters
 
 ### Exchange 2: Understanding Feedback Delay DSP
 
-**Q:** "Could you outline the dsp mechanism of a delay effect with feedback?"
+**Prompt:** "Could you outline the dsp mechanism of a delay effect with feedback?"
 
-**A:** The output of a feedback delay is essentially a mix of the original dry signal and the delayed signal, while a portion of the delayed signal is fed back into the delay buffer to create repeated echoes.
+**Response Summary:** The output of a feedback delay is essentially a mix of the original dry signal and the delayed signal, while a portion of the delayed signal is fed back into the delay buffer to create repeated echoes.
 
-#### Notes:
+#### What I Learned:
 #### Signal Flow
 ```
                     ┌──────── feedback ────────┐
@@ -129,7 +129,22 @@ delayBuffer[channel][writePosition] = writeSample;
 float outputSample = dry * inputSample + wet * delayedSample;
 ```
 
+### Exchange 3: Resolving Misleading Error Message
 
+**Prompt:** Why is this error here, when it successfully builds?
+```text
+'juce_audio_processors/juce_audio_processors.h' file not found
+```
+
+**Response Summary:** A VS Code extension's private understanding of your project falling out of sync with reality, not an actual build problem. The red squiggly is coming from the C/C++ extension (cpptools), which has its own separate IntelliSense engine for showing you errors/autocomplete as you type. It does not use your real CMake build to figure out where headers live. It maintains its own private list of include paths, and it's supposed to get that list automatically from CMake Tools. CMake Tools is what knows the true include paths, since JUCE's CMake integration adds `juce_audio_processors` and friends as proper include directories when it configures. When that hookup doesn't fire correctly, cpptools is left with a empty picture of your includes and flags real headers as "not found," even though the actual compiler invoked by CMake finds them just fine and builds successfully.
+
+#### What I Learned:
+Resolving misleading error messages due to disconnection between cpptools and CMakle Tools:
+1. CMake: Configure -  to make sure a fresh configure has run
+2. C/C++: Reset IntelliSense Database — this forces cpptools to throw out its stale cache and re-pull include paths
+3. If that doesn't clear it, check `~/Documents/GitHub/MTEC-353_Assignments/.vscode/settings.json` for a line `"C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools"`
+    1. If it's missing, add it (comma-separated alongside your existing `cmake.sourceDirectory` line) — this explicitly tells the C/C++ extension "get your include paths from CMake Tools," which is the intended integration
+4. Developer: Reload Window
 
 
 ---
@@ -141,3 +156,54 @@ float outputSample = dry * inputSample + wet * delayedSample;
 - Over-engineered solutions
 
 Include at least 5 specific exchanges with code examples.
+
+### Exchange 1: Failed Suggestion for CMake Configuration Error
+
+**Prompt:** [Pasted the entire configuration fail output] Help me with this CMake configuration fail. Why is this happening?
+
+<img src="screenshots/cmake-configuration-fail.png" width="800">
+
+**Response Summary:** This is a local Android SDK configuration issue on the user's Mac. The error is straightforward: Gradle can't find the Android SDK because neither the `ANDROID_HOME` environment variable nor a `sdk.dir` entry in `local.properties` is set. The SDK isn't installed yet, so `ANDROID_HOME` would just point at nothing right now. Install Android Studio, let its Setup Wizard install a sensible default SDK, then let it auto-detect the exact missing pieces when it opens one of these projects.
+
+*I thought is suggestion was suspicious because we never had to download Android Studio in class for CMake configuration.*
+
+**Prompt:** Is the install absolutely necessary, because I never had to do this before? To be more precise, I configure and build with cmake tools extension, through command + shift + P. 
+
+**Response Summary:** That clears it up a lot, and confirms the theory: CMake Tools and this Gradle error are two completely separate systems in VS Code that don't talk to each other. The CMake Tools extension only ever runs CMake. It has no code path that invokes Gradle, ever. So this Gradle/Android output almost certainly isn't coming from your CMake Tools "Configure" command at all. It's a separate background process (the Java extension's Gradle auto-import) that happens to be running/logging at the same time, landing in a different Output panel that you're currently looking at.
+
+In VS Code, open the Output panel. There's a dropdown in the top-right of that panel, click it. You'll see multiple channels listed, likely including something like "CMake/Build," or "Gradle for Java". Select the CMake-named channel specifically (not the Gradle one) and look at what it says after you run "CMake: Configure" again.
+
+*I noticed that I was in the "Gradle for Java" channel instead of "CMake/Build" in the Output panel.*
+
+**Prompt:** In Cmake/Build, it says: `[main] Configuring project: MTEC-353_Assignments`.
+
+**Response Summary:** That "MTEC-353_Assignments" project name is the real clue here, and it points at something different from an Android SDK problem entirely. Your whole class repo apparently has a separate JUCE copy inside every single week's assignment folder. If CMake Tools reports the project name as "MTEC-353_Assignments" rather than a specific project folder, that suggests VS Code currently has the entire repo root open as its workspace folder. CMake Tools is trying to configure a `CMakeLists.txt` at that top level and or getting confused about which one to use among many. In VS Code, Open exactly that `src` folder with the one containing `CMakeLists.txt` directly inside it, not `FinalProject` or the repo root.
+
+**Prompt:** Is there a way that I can still configure properly in the repo root, because I have done it before.
+
+**Response Summary:** 
+1. Create/open the workspace settings file
+    ```bash
+    mkdir -p ~/Documents/GitHub/MTEC-353_Assignments/.vscode
+    open -e ~/Documents/GitHub/MTEC-353_Assignments/.vscode/settings.json
+    ```
+    If that file already exists with content, this just opens it in TextEdit. Don't overwrite what's there, just add into the JSON object.
+
+2. Add the `cmake.sourceDirectory` setting
+    If the file is empty, paste this in:
+    ```json
+    {
+    "cmake.sourceDirectory": "${workspaceFolder}/FinalProject/StatusReport/src"
+    }
+    ```
+    If it already has other settings in it, just add the `"cmake.sourceDirectory": "${workspaceFolder}/FinalProject/src"` line as another entry inside the existing `{ }`, with a comma separating it from the line before it. Save and close.
+
+3. Reload and reconfigure
+
+*The last suggestion solved the configuration fail.*
+
+#### What I Learned:
+- The failed suggestion was partly my fault because my question was not specific enough. As soon as I specified my configuration method, it started to produce better answers.
+- It is very impoartant to verify every suggestion from AI, and push back on its suggestion since it can be completely wrong.
+- The real problem was that VS Code had the entire `MTEC-353_Assignments` repo open as its workspace, so CMake Tools defaulted to configuring the repo root instead of the actual project. Having every week's assignment each with its own bundled JUCE copy in scope caused VS Code's Java extension to spam unrelated "Android SDK not found" errors from JUCE's example projects. Adding `.vscode/settings.json` with `cmake.sourceDirectory` pointing at the correct subfolder fixed the issue by telling CMake Tools exactly which project to configure, regardless of what's open in the workspace.
+

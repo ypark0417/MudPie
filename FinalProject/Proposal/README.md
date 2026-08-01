@@ -301,16 +301,22 @@ Output
 
 **Resources identified**
 - Course materials
-    - Compression
-    - Delay
+    - Compression.cpp
+    - Delay.cpp
+    - PluginDevelopment.pdf Lecture Slides
 - JUCE classes
     - [JUCE Class Index](https://docs.juce.com/master/classes.html)
+        - [juce::dsp::Compressor< SampleType >](https://docs.juce.com/master/classjuce_1_1dsp_1_1Compressor.html)
+        - [juce::dsp::DelayLine< SampleType, InterpolationType >](https://docs.juce.com/master/classjuce_1_1dsp_1_1DelayLine.html)
+        - [juce::dsp::Limiter< SampleType >](https://docs.juce.com/master/classjuce_1_1dsp_1_1Limiter.html)
+        - [juce::dsp::ProcessorChain< Processors >](https://docs.juce.com/master/classjuce_1_1dsp_1_1ProcessorChain.html)
+        - [juce::dsp::Oscillator< SampleType >](https://docs.juce.com/master/classjuce_1_1dsp_1_1Oscillator.html)
 - JUCE example projects
     - [Valentine Compressor](https://github.com/tote-bag-labs/valentine)
-- Open source JUCE libraries, plugins and utilities.
+- Open source JUCE libraries, plugins and utilities
     - [awesome-juce](https://github.com/sudara/awesome-juce)
     - [juce::dsp::LinkwitzRileyFilter](https://docs.juce.com/develop/namespacejuce_1_1dsp.html#ab4c70b6b5b217331dc0f0faedae4c4d7)
-- Tutorials:
+- Tutorials
     - [JUCE Tutorials](https://juce.com/learn/tutorials/)
     - [3-Band Compressor](https://www.youtube.com/watch?v=Mo0Oco3Vimo)
     - [Delay Feedback](https://www.youtube.com/watch?v=eVg7EVmWBsE)
