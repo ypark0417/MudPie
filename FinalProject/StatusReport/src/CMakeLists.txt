@@ -7,27 +7,30 @@ add_subdirectory(JUCE)                    # If you've put JUCE in a subdirectory
 
 juce_add_plugin(MudPie
 
-    PLUGIN_MANUFACTURER_CODE Juce               # A four-character manufacturer id with at least one upper-case character
-    PLUGIN_CODE Dem0                            # A unique four-character plugin id with exactly one upper-case character
+    PLUGIN_MANUFACTURER_CODE yunH               # A four-character manufacturer id with at least one upper-case character
+    PLUGIN_CODE mudP                            # A unique four-character plugin id with exactly one upper-case character
                                                 # GarageBand 10.3 requires the first letter to be upper-case, and the remaining letters to be lower-case
     FORMATS AU VST3 Standalone                  # The formats to build. Other valid formats are: AAX Unity VST AU AUv3
     PRODUCT_NAME "MudPie"                       # The name of the final executable, which can differ from the target name
     NEEDS_WEB_BROWSER FALSE                     # Set to TRUE if you need to use webviews
-    NEEDS_CURL FALSE)                           # Set to TRUE if you need to use curl
+    NEEDS_CURL FALSE
+)                           # Set to TRUE if you need to use curl
 
 juce_generate_juce_header(MudPie)
 
 target_sources(MudPie
     PRIVATE
         PluginEditor.cpp
-        PluginProcessor.cpp)
+        PluginProcessor.cpp
+)
 
 target_compile_definitions(MudPie
     PUBLIC
         # JUCE_WEB_BROWSER and JUCE_USE_CURL would be on by default, but you might not need them.
         JUCE_WEB_BROWSER=0  # If you remove this, add `NEEDS_WEB_BROWSER TRUE` to the `juce_add_plugin` call
         JUCE_USE_CURL=0     # If you remove this, add `NEEDS_CURL TRUE` to the `juce_add_plugin` call
-        JUCE_VST3_CAN_REPLACE_VST2=0)
+        JUCE_VST3_CAN_REPLACE_VST2=0
+)
 
 target_link_libraries(MudPie
     PRIVATE
@@ -39,7 +42,8 @@ target_link_libraries(MudPie
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
-        juce::juce_recommended_warning_flags)
+        juce::juce_recommended_warning_flags
+)
 
 # automate plugin scanning in the AudioPluginHost (Mac specific)
 # ---- Install built plug-ins to user folders (macOS) ----

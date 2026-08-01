@@ -34,8 +34,8 @@ Describe the signal flow from input to output:
 - [ ] Implement the delay with feedback control
 
 - [x] Configure CMake and required JUCE modules
-- [ ] Verify that the plugin builds and loads in a DAW
-- [ ] Confirm real-time processing of the host audio input
+- [x] Verify that the plugin builds and loads in a DAW
+- [x] Confirm real-time processing of the host audio input
 
 - [x] Test audio pass-through
 - [ ] Test the compressor and delay effect separately

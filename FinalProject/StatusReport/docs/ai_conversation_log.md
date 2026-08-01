@@ -147,6 +147,52 @@ Resolving misleading error messages due to disconnection between cpptools and CM
 4. Developer: Reload Window
 
 
+### Exchange 4: Resolving Failed Plugin Scan in DAW
+
+**Prompt:** I have a working plugin in the JUCE AudioPluginHost, but it does not exist in DAWs (Ableton and Logic) even after rescanning. Why is this? Is there something wrong with my CMake Configuration? [Pasted the `CMakeLists.txt` content]
+
+**Response Summary:** 
+```cmake
+PLUGIN_MANUFACTURER_CODE Juce
+PLUGIN_CODE Dem0
+```
+`Juce` / `Dem0` are the exact literal default values from JUCE's own official CMake example project. This looks like boilerplate that never got changed to something unique. If something else with the identical `Juce` / `Dem0` pair was already registered on your system, the OS/host can end up treating your new build as "the same plugin, already known" rather than a new one.
+
+**Prompt:** I deleted the original `MudPie.vst` and `MudPie.component` files in Finder, changed the code names, then rebuilt it. But now not only it is not appearing in the DAW, it is not in JUCE AuidoPluginHost, and the the `.vst` and `.componet` files are not found in Finder.
+
+Build log:
+```log
+[main] Building folder: /Users/ypark12/Documents/GitHub/MTEC-353_Assignments/build 
+[build] Starting build
+[proc] Executing command: /usr/local/bin/cmake --build /Users/ypark12/Documents/GitHub/MTEC-353_Assignments/build --config Debug --target MudPie_All -j 8 --
+[build] [  1%] Building VST3 manifest helper for MudPie
+[build] -- Configuring done (0.1s)
+[build] -- Generating done (0.0s)
+[build] -- Build files have been written to: /Users/ypark12/Documents/GitHub/MTEC-353_Assignments/build/vst3_helpers/MudPie
+[build] make[4]: warning: jobserver unavailable: using -j1.  Add `+' to parent make rule.
+[build] [ 40%] Built target MudPie
+[build] [100%] Built target vst3_helper
+[build] [ 59%] Built target MudPie_Standalone
+[build] [ 59%] Built target MudPie_vst3_helper
+[build] [ 80%] Built target MudPie_AU
+[build] [100%] Built target MudPie_VST3
+[build] [100%] Built target MudPie_All
+[driver] Build completed: 00:00:01.645
+[build] Build finished with exit code 0
+```
+
+**Response Summary:** 
+Every line in the log says `Built target X` with no actual compile or link steps in between (no "Building CXX object...", no "Linking CXX shared module..."). The whole build finished in 1.6 seconds. That's Make telling you "nothing needed to be rebuilt, so I did nothing". In CMake Tools, use "Clean Rebuild" instead of plain "Build".
+
+*This solved the issue and the plugin successfully loaded in DAWs.*
+
+#### What I learned
+- The problem was that I already had the "Distortion" plugin from class work with the same `PLUGIN_MANUFACTURER_CODE` and `PLUGIN_CODE` with my "MudPie" plugin. This causes the OS/host to bypass the newly added VST since it's cached under the same ID as the existing plugin. The solution is to change the code names to a unique one.
+- When the build log does not show the specific steps between the "Built target X" log, it means it did not make any changes. The solution to this is to use "CMake: Clean Rebuild".
+
+
+
+
 ---
 
 
