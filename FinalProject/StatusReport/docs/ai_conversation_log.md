@@ -191,6 +191,69 @@ Every line in the log says `Built target X` with no actual compile or link steps
 - When the build log does not show the specific steps between the "Built target X" log, it means it did not make any changes. The solution to this is to use "CMake: Clean Rebuild".
 
 
+### Exchange 5: Understanding JUCE DelayLine Class `juce::dsp::DelayLine< SampleType, InterpolationType >`
+
+**Prompt:** In JUCE class `juce::dsp::DelayLine< SampleType, InterpolationType >`, what does interpolation type mean?
+
+**Response Summary:** That second template parameter controls how the delay line computes samples that fall between two samples. `setDelay()` takes a delay time in samples, but that number doesn't have to be a whole integer. This is because delay time in a real plugin is rarely a fixed round number typed in by hand. A user usually turns a delay-time knob continuously, which inputs an arbitrary float, not clean milliseconds. But there is no in-between sample number. Interpolation is how the delay line estimates what the signal value would have been at that fractional point, by blending nearby stored samples.
+
+JUCE's `dsp::DelayLineInterpolationTypes` offers a few strategies, each a different quality/cost tradeoff:
+- `None` just rounds to the nearest whole sample
+    - Cheapest, but you get zero-order-hold artifacts (a slightly gritty/aliased sound)
+    - If the delay time changes or is modulated, you get audible zipper noise/clicks
+- `Linear` draws a straight line between the two neighboring samples and reads off that line
+    — Cheap, sounds smooth for a fixed or slowly-changing delay time, but it acts like a gentle low-pass filter so it slightly dulls high frequencies
+- `Thiran` is an allpass-based interpolator
+    - A cheap recursive formula per sample (just a couple of multiply-adds), reserves frequency magnitude very well without dulling
+    - Typically preferred for feedback delay networks and comb filters because it doesn't color the tone as it recirculates, though it can have some phase-response quirks
+- `Lagrange3rd` fits a 3rd-order polynomial through 4 neighboring samples instead of 2
+    - Most cost, noticeably better high-frequency accuracy than linear
+
+For your delay with feedback, Linear will sound fine for a class demo, but if later you want the echoes to stay bright and not gradually dull out after many repeats, that'd be the reason for switching to Thiran or Lagrange3rd.
+
+#### What I learned
+- Interpolation type defines the smoothing mechanism for when the delay line's read position (delay time in samples) falls between two stored samples.
+- There are several different types of interpolation method as noted above. Depending on the type, the sonic character of the output changes.
+- For tests, `Linear` is sufficient, but `Thiran` is commonly preferred for feedback delays since its allpass structure avoids dulling the signal as it recirculates.
+
+
+### Exchange 6: Understanding `DelayLine::popSample()`
+
+**Prompt:** What does `popSample()` do? In your code, why is there only one input when there are three parameters for the function?
+
+**Response Summary:** `popSample()` retrieves the delayed sample from the delay line at the current read position (set through `setDelay()` by default), while `pushSample()` writes a new sample value into the delay line at the write position.
+
+What these parameters mean:
+```cpp
+popSample(int channel, SampleType delayInSamples = -1, bool updateReadPointer = true);
+```
+- `channel`: Which audio channel to read from
+- `delayInSamples`: Delay time for this read. If you pass -1, it uses the delay currently set with `setDelay()`
+- `updateReadPointer`: Whether to advance the read pointer after reading. Usually you leave this as true
+
+Only the first parameter is required. The other two have default values built into the function declaration itself, so when you call `delayLine.popSample(channel)`, the compiler automatically fills in `delayInSamples = -1` and `updateReadPointer = true` for you.
+
+#### What I learned
+- `popSample()` reads the delayed sample from the delay line from a set amount of samples ago. The delay time in samples is set through `setDelay()` if not  specified otherwise in the input parameter.
+- `pushSample()` writes a new value into the delay line at the write position
+    ```cpp
+    pushSample(int channel, SampleType sample)
+    ```
+    - `channel`: which audio channel you are writing to
+    - `sample`: sample value you are writing to the delay line
+- Lifecycle of one sample:
+    ```
+    Dry input arrives
+        ↓
+    Old delayed value read from DelayLine's private buffer, value that an earlier pushSample() call stored, setDelay() samples ago
+    (popSample(), inaudible operation)
+        ↓
+    New value written into that same private buffer, for a future `popSample()` to retrieve
+    (pushSample(), inaudible operation)
+        ↓
+    The real output buffer written with a dry/wet blend
+    (channelData[sample] = ..., this is the only audible step)
+    ```
 
 
 ---

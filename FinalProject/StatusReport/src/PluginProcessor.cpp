@@ -53,7 +53,8 @@ bool AudioPluginAudioProcessor::isMidiEffect() const
 
 double AudioPluginAudioProcessor::getTailLengthSeconds() const
 {
-    return 0.0;
+    // The delay's feedback loop means audio keeps ringing out after the input stops. Give it a few seconds so hosts don't cut it off right away.
+    return 3.0;
 }
 
 int AudioPluginAudioProcessor::getNumPrograms()
@@ -91,19 +92,25 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     spec.maximumBlockSize = (juce::uint32) samplesPerBlock;     // what is juce::uint32 
     spec.numChannels = (juce::uint32) getTotalNumOutputChannels();
 
+    // Prepare Compressor
     compressor.prepare(spec);
-
     // hardcoded for now, just to hear it working
     compressor.setThreshold(-20.0f);
     compressor.setRatio(4.0f);
     compressor.setAttack(10.0f);
     compressor.setRelease(100.0f);
+
+    // Prepare Delay
+    delayLine.prepare(spec);
+    delayLine.reset();
+    delayLine.setDelay((float)(delayTime * 0.001 * currentSampleRate));
 }
 
 void AudioPluginAudioProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any spare memory, etc.
     compressor.reset();
+    delayLine.reset();
 }
 
 bool AudioPluginAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -139,8 +146,8 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     auto totalNumInputChannels  = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
 
-    // In case we have more outputs than inputs, this code clears any output channels that didn't contain input data, (because these aren't
-    // guaranteed to be empty - they may contain garbage). This is here to avoid people getting screaming feedback when they first compile a plugin,
+    // In case we have more outputs than inputs, this code clears any output channels that didn't contain input data.
+    // This is here to avoid people getting screaming feedback when they first compile a plugin,
     // but obviously you don't need to keep this code if your algorithm always overwrites all the output channels.
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
@@ -155,9 +162,34 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     //     // ..do something to the data...
     // }
 
-    juce::dsp::AudioBlock<float> block (buffer);
-    juce::dsp::ProcessContextReplacing<float> context (block);
-    compressor.process (context);
+    // Process Compressor
+    juce::dsp::AudioBlock<float> block(buffer);
+    juce::dsp::ProcessContextReplacing<float> context(block);
+    compressor.process(context);
+
+    // Process Delay
+    // DelayLine itself only stores/retrieves samples, so feedback and wet/dry mix are coded by hand
+    auto numChannels = block.getNumChannels();
+    auto numSamples  = block.getNumSamples();
+ 
+    for (int channel = 0; channel < (int)numChannels; ++channel)
+    {
+        auto* channelData = block.getChannelPointer((size_t)channel);
+ 
+        for (int sample = 0; sample < (int)numSamples; ++sample)
+        {
+            auto dryInput = channelData[sample];
+ 
+            // Read the sample sitting in the DelayLine private buffer from a set amount of samples ago
+            auto delayedSample = delayLine.popSample(channel);
+ 
+            // Write dry + echos into the same DelayLine buffer
+            delayLine.pushSample(channel, dryInput + delayedSample * feedback);
+
+            // Blend dry and wet signal by mix amount and write the sample value into the output buffer
+            channelData[sample] = dryInput * (1.0f - mix) + delayedSample * mix;
+        }
+    }
 }
 
 //==============================================================================

@@ -49,4 +49,14 @@ private:
     // Adding the compressor as a member
     juce::dsp::Compressor<float> compressor;
 
+    // Adding the delay as a member
+    // DelayLine only stores/retrieves samples; feedback and wet/dry mix are handled manually in processBlock()
+    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine { 192000 }; // max delay capacity in samples just for testing (96kHz * 2sec)
+ 
+    // Delay parameters (hardcoded for now, just to hear it working)
+    float delayTime = 350.0f;   // ms
+    float feedback = 0.35f;     // percentage (each repeat is 35% as loud as the one before it.)
+    float mix = 0.3f;           // percentage
+    float currentSampleRate = 44100.0;  // Hz
+
 };

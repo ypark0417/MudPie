@@ -31,14 +31,14 @@ Describe the signal flow from input to output:
 - [x] Implement a basic pass-through plugin
 - [ ] Set up parameter management
 - [ ] Implement the OTT-style compressor
-- [ ] Implement the delay with feedback control
+- [x] Implement the delay with feedback control
 
 - [x] Configure CMake and required JUCE modules
 - [x] Verify that the plugin builds and loads in a DAW
 - [x] Confirm real-time processing of the host audio input
 
 - [x] Test audio pass-through
-- [ ] Test the compressor and delay effect separately
+- [x] Test the compressor and delay effect separately
 - [ ] Verify parameter updates during real-time playback
 - [ ] Debug each DSP component before integration
 
@@ -79,7 +79,7 @@ Include at least 3 significant challenges.
 
 **Test Audio Results:**
 Reference specific files in `audio/output/`:
-- `test_1_sine_440hz.wav`: Description of result
+- `test_1_piano_initial-comp-delay.wav`: This was a test with a basic compressor + feedback delay chain, with parameter values hardcoded. I could clearly hear both the compressor and delay, and confirm that the initial setupt was working, which meant that I could move on to building a more intricate design.
 - `test_2_music_input.wav`: Description of result
 
 
