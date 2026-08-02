@@ -307,6 +307,7 @@ Output
 - JUCE classes
     - [JUCE Class Index](https://docs.juce.com/master/classes.html)
         - [juce::dsp::Compressor< SampleType >](https://docs.juce.com/master/classjuce_1_1dsp_1_1Compressor.html)
+        - [juce::dsp::BallisticsFilter< SampleType >](https://docs.juce.com/develop/classjuce_1_1dsp_1_1BallisticsFilter.html)
         - [juce::dsp::DelayLine< SampleType, InterpolationType >](https://docs.juce.com/master/classjuce_1_1dsp_1_1DelayLine.html)
         - [juce::dsp::Limiter< SampleType >](https://docs.juce.com/master/classjuce_1_1dsp_1_1Limiter.html)
         - [juce::dsp::ProcessorChain< Processors >](https://docs.juce.com/master/classjuce_1_1dsp_1_1ProcessorChain.html)
