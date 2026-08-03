@@ -30,7 +30,7 @@ Describe the signal flow from input to output:
 - [x] Create and configure the JUCE plugin project
 - [x] Implement a basic pass-through plugin
 - [ ] Set up parameter management
-- [ ] Implement the OTT-style compressor
+- [x] Implement the OTT-style compressor
 - [x] Implement the delay with feedback control
 
 - [x] Configure CMake and required JUCE modules
@@ -79,8 +79,10 @@ Include at least 3 significant challenges.
 
 **Test Audio Results:**
 Reference specific files in `audio/output/`:
-- `test_1_piano_initial-comp-delay.wav`: This was a test with a basic compressor + feedback delay chain, with parameter values hardcoded. I could clearly hear both the compressor and delay, and confirm that the initial setupt was working, which meant that I could move on to building a more intricate design.
-- `test_2_music_input.wav`: Description of result
+- `test_1_piano_initial-comp-delay.wav`: This was a test with a basic compressor + feedback delay chain, with parameter values hardcoded. I could clearly hear both the compressor and delay, and confirm that the initial setupt was working. This meant that I could move on to building a more intricate design.
+- `test_2_piano_ottcomp_default.wav`: This was a test with the OTT compressor implementation with default parameters and no parameter control, without the delay. I could clearly hear how the downward compression reduced the peaks and the upwards compression brought up the details. This confirmed that the OTT implementation was successful, and I could move on to setting up parameter controls for real-time parameter updates.
+
+
 
 
 

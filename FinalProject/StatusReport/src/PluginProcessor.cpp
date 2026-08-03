@@ -91,14 +91,17 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     spec.sampleRate = sampleRate;
     spec.maximumBlockSize = (juce::uint32) samplesPerBlock;     // what is juce::uint32 
     spec.numChannels = (juce::uint32) getTotalNumOutputChannels();
-
-    // Prepare Compressor
-    compressor.prepare(spec);
-    // hardcoded for now, just to hear it working
-    compressor.setThreshold(-20.0f);
-    compressor.setRatio(4.0f);
-    compressor.setAttack(10.0f);
-    compressor.setRelease(100.0f);
+ 
+    currentSampleRate = sampleRate;
+ 
+    // Prepare the OTT compressor
+    ottCompressor.prepare(spec);
+    inputGainProcessor.prepare(spec);
+    outputGainProcessor.prepare(spec);
+    inputGainProcessor.setRampDurationSeconds(0.02);
+    outputGainProcessor.setRampDurationSeconds(0.02);
+    inputGainProcessor.setGainDecibels(0.0f);
+    outputGainProcessor.setGainDecibels(0.0f);
 
     // Prepare Delay
     delayLine.prepare(spec);
@@ -109,7 +112,7 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
 void AudioPluginAudioProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any spare memory, etc.
-    compressor.reset();
+    ottCompressor.reset();
     delayLine.reset();
 }
 
@@ -121,8 +124,7 @@ bool AudioPluginAudioProcessor::isBusesLayoutSupported (const BusesLayout& layou
   #else
     // This is the place where you check if the layout is supported.
     // In this template code we only support mono or stereo.
-    // Some plugin hosts, such as certain GarageBand versions, will only
-    // load plugins that support stereo bus layouts.
+    // Some plugin hosts, such as certain GarageBand versions, will only load plugins that support stereo bus layouts.
     if (layouts.getMainOutputChannelSet() != juce::AudioChannelSet::mono()
      && layouts.getMainOutputChannelSet() != juce::AudioChannelSet::stereo())
         return false;
@@ -152,32 +154,23 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
 
-    // This is the place where you'd normally do the guts of your plugin's audio processing...
-    // Make sure to reset the state if your inner loop is processing the samples and the outer loop is handling the channels.
-    // Alternatively, you can process the samples with the channels interleaved by keeping the same state.
-    // for (int channel = 0; channel < totalNumInputChannels; ++channel)
-    // {
-    //     auto* channelData = buffer.getWritePointer (channel);
-    //     juce::ignoreUnused (channelData);
-    //     // ..do something to the data...
-    // }
-
-    // Process Compressor
+    // Process OTT Compressor
     juce::dsp::AudioBlock<float> block(buffer);
     juce::dsp::ProcessContextReplacing<float> context(block);
-    compressor.process(context);
+    
+    inputGainProcessor.process(context);
+    ottCompressor.process(context);
+    outputGainProcessor.process(context);
 
     // Process Delay
     // DelayLine itself only stores/retrieves samples, so feedback and wet/dry mix are coded by hand
     auto numChannels = block.getNumChannels();
     auto numSamples  = block.getNumSamples();
  
-    for (int channel = 0; channel < (int)numChannels; ++channel)
-    {
+    for (int channel = 0; channel < (int)numChannels; ++channel) {
         auto* channelData = block.getChannelPointer((size_t)channel);
  
-        for (int sample = 0; sample < (int)numSamples; ++sample)
-        {
+        for (int sample = 0; sample < (int)numSamples; ++sample) {
             auto dryInput = channelData[sample];
  
             // Read the sample sitting in the DelayLine private buffer from a set amount of samples ago
@@ -195,7 +188,7 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
 //==============================================================================
 bool AudioPluginAudioProcessor::hasEditor() const
 {
-    return true; // (change this to false if you choose to not supply an editor)
+    return false; // (change this to false if you choose to not supply an editor)
 }
 
 juce::AudioProcessorEditor* AudioPluginAudioProcessor::createEditor()
@@ -209,14 +202,14 @@ void AudioPluginAudioProcessor::getStateInformation (juce::MemoryBlock& destData
     // You should use this method to store your parameters in the memory block.
     // You could do that either as raw data, or use the XML or ValueTree classes
     // as intermediaries to make it easy to save and load complex data.
-    juce::ignoreUnused (destData);
+    juce::ignoreUnused(destData);
 }
 
 void AudioPluginAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
-    juce::ignoreUnused (data, sizeInBytes);
+    juce::ignoreUnused(data, sizeInBytes);
 }
 
 //==============================================================================

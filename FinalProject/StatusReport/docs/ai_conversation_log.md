@@ -255,6 +255,60 @@ Only the first parameter is required. The other two have default values built in
     (channelData[sample] = ..., this is the only audible step)
     ```
 
+### Exchange 7: Implicit Conversion Warning
+
+**Prompt:** What does this mean?
+```log
+[build] /Users/ypark12/Documents/GitHub/MTEC-353_Assignments/FinalProject/StatusReport/src/PluginProcessor.cpp:95:25: warning: implicit conversion loses floating-point precision: 'double' to 'float' [-Wimplicit-float-conversion]
+[build]     currentSampleRate = sampleRate;
+```
+
+**Response Summary:** In `PluginProcessor.h`, `currentSampleRate` is declared as a `float`. In `PluginProcessor.cpp`, under `AudioPluginAudioProcessor::prepareToPlay`, the input parameter `sampleRate` is a `double`. So when written `currentSampleRate = sampleRate`, you're assigning a double into a float variable.
+
+#### Code Change
+Before:
+```cpp
+// In PluginProcessor.h
+float currentSampleRate = 44100.0;
+
+// In PluginProcessor.cpp
+void prepareToPlay (double sampleRate, int samplesPerBlock) override;
+```
+After:
+```cpp
+// In PluginProcessor.h
+double currentSampleRate = 44100.0;
+
+// In PluginProcessor.cpp
+void prepareToPlay (double sampleRate, int samplesPerBlock) override;
+```
+
+#### What I learned
+- Implicit conversion occurs when the compiler automatically converts data from one type to another, resulting in potential data loss, recuded precision, or logic bugs.
+- I need to be careful and keep track with the data types especially since I am working with multiple files.
+- JUCE uses double for sample rate consistently across its whole API, so it is best to declare a sample rate as double.
+
+
+### Exchange 8: No Sound during DAW Test
+
+**Prompt:** The plugin builded properly but it has no sound when ran through an audio file on Ableton. I confirmed that it is the plugin's problem because when I turn the plugin off, there is proper audio signal. Which part of my code is causing this bug?
+
+**Response Summary:** `juce::dsp::Gain`'s internal gain value is declared as `SmoothedValue<FloatType> gain;` with no initializer. This means it falls back to `SmoothedValue`'s default (zero-argument) constructor, which initializes linear gain to 0. `inputGainProcessor` and `outputGainProcessor` in `PluginProcessor.h` are declared plainly wihtout an initializer: `juce::dsp::Gain<float> inputGainProcessor, outputGainProcessor;`, so their internal linear gain defaults to 0.
+
+#### Code Change
+Added these two lines in PluginProcessor.cpp, under `prepareToPlay()`. This sets the gain to unity gian.
+```cpp
+inputGainProcessor.setGainDecibels(0.0f);
+outputGainProcessor.setGainDecibels(0.0f);
+```
+After modification, I had a working plugin.
+
+#### What I learned
+- `SmoothedValue<FloatType> gain;` defaltes to 0 linear gain, not unity gain.
+
+
+
+
 
 ---
 

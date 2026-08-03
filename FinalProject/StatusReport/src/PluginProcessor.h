@@ -63,6 +63,6 @@ private:
     float delayTime = 350.0f;   // ms
     float feedback = 0.35f;     // percentage (each repeat is 35% as loud as the one before it.)
     float mix = 0.3f;           // percentage
-    float currentSampleRate = 44100.0;  // Hz
+    double currentSampleRate = 44100.0;  // Hz
 
 };
