@@ -2,6 +2,8 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
 
+#include "OttCompressor.h"
+
 //==============================================================================
 class AudioPluginAudioProcessor final : public juce::AudioProcessor
 {
@@ -46,8 +48,12 @@ private:
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)
 
-    // Adding the compressor as a member
-    juce::dsp::Compressor<float> compressor;
+    static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+    void updateOttParametersFromApvts();
+ 
+    // Adding OTT compressor
+    OttCompressor ottCompressor;
+    juce::dsp::Gain<float> inputGainProcessor, outputGainProcessor; 
 
     // Adding the delay as a member
     // DelayLine only stores/retrieves samples; feedback and wet/dry mix are handled manually in processBlock()

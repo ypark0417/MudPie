@@ -1,5 +1,6 @@
 #pragma once
 #include <juce_dsp/juce_dsp.h>
+
 #include "UpDownBandCompressor.h"
 
 /* Note:
@@ -144,10 +145,10 @@ public:
  
     // process(): splits the block into 3 bands, runs each through up/down compression, then sums them back together with smoothed per-band gain
     template <typename ProcessContext>
-    void process(const ProcessContext& cntxt) {
-        auto& block = cntxt.getOutputBlock();
+    void process(const ProcessContext& processContext) {
+        auto& block = processContext.getOutputBlock();
  
-        if (cntxt.isBypassed) { return; }
+        if (processContext.isBypassed) { return; }
  
         auto numChannels = block.getNumChannels();
         auto numSamples = block.getNumSamples();
