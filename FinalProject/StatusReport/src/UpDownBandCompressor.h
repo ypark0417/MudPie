@@ -6,7 +6,7 @@
         - content above the threshold gets pulled down
         - content below the threshold gets pulled up
 
-    I have based my parameters on a real OTT compressor developed by Xfer:
+    I have based my parameters on a real OTT compressor developed by Xfer Records:
         `timeAmount` is a macro knob that derives both the attack time and the release time at once
             - 0 = fast
             - 1 = slow
@@ -17,8 +17,8 @@
  
         `downRatio` / `upRatio` control how hard downward/upward compression pulls toward the threshold
             - set in this class with literal ratio units, not as 0-1 macros
-            - the actual 0-1 upward/downward compression ratio knobs the user turns live one level up in `OttCompressor`
                 - 1 = no effect, higher = more aggressive
+            - the actual 0-1 upward/downward compression ratio knobs the user turns live one level up in `OttCompressor`
 
         `threshold` is in dB
             - content above it gets pulled down, content below it gets pulled up
@@ -36,7 +36,7 @@ private:
     float threshold = -24.0f;   // dB
     float downRatio = 6.0f;     // literal ratio units
     float upRatio = 3.0f;       // literal ratio units
-    float depthAmount = 0.5f;         // mix percentage
+    float depthAmount = 0.5f;   // mix percentage
 
 public:
     void prepare(const juce::dsp::ProcessSpec& spec) {
