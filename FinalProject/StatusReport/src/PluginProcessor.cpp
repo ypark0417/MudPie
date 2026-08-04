@@ -174,7 +174,7 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     inputGainProcessor.setGainDecibels(inputGainDb);
     outputGainProcessor.setGainDecibels(outputGainDb);
     // Delay
-    setDelayTime (delayTimeMs);
+    setDelayTime(delayTimeMs);
     setFeedback(delayFeedback);
     setMix(delayMix);
     

@@ -42,9 +42,9 @@ Linkwitz-Riley crossover filters
     - Mid/High crossover: 2 kHz
 
 Envelope
-- RMS detection
-- Attack range: 0.1–50 ms (default = 10 ms)
-- Release range: 10–500 ms (default = 100 ms)
+- Peak detection
+- Attack range: 1–30 ms (default = 9.7 ms)
+- Release range: 40–250 ms (default = 103 ms)
 
 Compression
 - Each frequency band uses both downward and upward compression

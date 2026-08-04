@@ -26,13 +26,13 @@ private:
  
     juce::AudioBuffer<float> lowBuffer, midBuffer, highBuffer;
  
-    juce::SmoothedValue<float> lowGainSmoothed { 1.0f };
+    juce::SmoothedValue<float> lowGainSmoothed { 1.0f };    // Starting gain = 1.0 (no change)
     juce::SmoothedValue<float> midGainSmoothed { 1.0f };
     juce::SmoothedValue<float> highGainSmoothed { 1.0f };
  
     // Filter crossovers
-    float lowMidCrossover = 200.0f;
-    float midHighCrossover = 2000.0f;
+    float lowMidCrossover = 200.0f;     // 200 Hz
+    float midHighCrossover = 2000.0f;   // 2k Hz
  
     // Max ratio for the two macro compression amounts
     static constexpr float upwardRatioMax = 10.0f;
@@ -114,19 +114,27 @@ public:
  
     // 0 = no upward compression, 1 = strong upward compression, forwarded to all 3 bands
     void setUpwardAmount(float upAmount) {
-        float ratio = juce::jmap (juce::jlimit(0.0f, 1.0f, upAmount), 1.0f, upwardRatioMax);
+        float ratio = juce::jmap(
+            // Verification: setting value between 0-1
+            juce::jlimit(0.0f, 1.0f, upAmount),
+            // Map that 0-1 value to the literal ratio range 1-max
+            1.0f, upwardRatioMax);
 
         UpDownBandCompressor* bands[] = { &lowBand, &midBand, &highBand };
 
         for (int i = 0; i < 3; ++i) {
             UpDownBandCompressor* band = bands[i];
-            band->setUpwardRatio (ratio);
+            band->setUpwardRatio(ratio);
         }
     }
  
     // 0 = no downward compression, 1 = strong downward compression, forwarded to all 3 bands
     void setDownwardAmount(float downAmount) {
-        float ratio = juce::jmap (juce::jlimit(0.0f, 1.0f, downAmount), 1.0f, downwardRatioMax);
+        float ratio = juce::jmap(
+            // Verification: setting value between 0-1
+            juce::jlimit(0.0f, 1.0f, downAmount),
+            // Map that 0-1 value to the literal ratio range 1-max
+            1.0f, downwardRatioMax);
 
         UpDownBandCompressor* bands[] = { &lowBand, &midBand, &highBand };
 

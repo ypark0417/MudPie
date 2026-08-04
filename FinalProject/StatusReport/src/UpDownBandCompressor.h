@@ -30,6 +30,7 @@
 
 class UpDownBandCompressor {
 private:
+    // Envelope follower
     juce::dsp::BallisticsFilter<float> ballistics;
  
     // Internal defaults
@@ -49,18 +50,30 @@ public:
  
     // timeAmount: 0 = fast envelope, 1 = slow envelope
     void setTimeAmount(float timeAmount) {
+        // Verification: clamp to 0-1 macro range
         timeAmount = juce::jlimit(0.0f, 1.0f, timeAmount);
-        ballistics.setAttackTime(juce::jmap (timeAmount, 1.0f,  30.0f));
-        ballistics.setReleaseTime(juce::jmap (timeAmount, 40.0f, 250.0f));
+        // Map 0-1 to real attack/release times in ms
+        ballistics.setAttackTime(juce::jmap(timeAmount, 1.0f,  30.0f));     // 1-30 ms
+        ballistics.setReleaseTime(juce::jmap(timeAmount, 40.0f, 250.0f));   // 40-250 ms
     }
  
     // depth: 0 = bypassed, 1 = full up+down compression.
-    void setDepthAmount(float depth) { depthAmount = juce::jlimit (0.0f, 1.0f, depth); }
+    void setDepthAmount(float depth) {
+        // Verification: clamp to 0-1 macro range
+        depthAmount = juce::jlimit(0.0f, 1.0f, depth);
+    }
 
-    void setThreshold(float thresh) { threshold = thresh; }
-    void setDownwardRatio(float ratio) { downRatio = juce::jmax (1.0f, ratio); }
-    void setUpwardRatio(float ratio) { upRatio   = juce::jmax (1.0f, ratio); }
- 
+    // downRatio: 1 = minimum
+    void setDownwardRatio(float ratio) {
+        // Verification: ratio ≥ 1
+        downRatio = juce::jmax(1.0f, ratio); }
+
+    // upRatio: 1 = minimum
+    void setUpwardRatio(float ratio) {
+        // Verification: ratio ≥ 1
+        upRatio = juce::jmax(1.0f, ratio);
+    }
+
     // process(): runs the up/down compression formula on every sample of the given audio block
     template <typename ProcessContext>
     void process(const ProcessContext& context) {
@@ -75,7 +88,7 @@ public:
                 outputBlock.copyFrom(inputBlock);
             return;
         }
- 
+
         // Core loop
         for (size_t channel = 0; channel < numChannels; ++channel) {
             const auto* in = inputBlock.getChannelPointer(channel);
