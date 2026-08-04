@@ -44,29 +44,49 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
-    // Delay parameter setters
-    void setDelayTime(float newDelayTime);
-    void setFeedback(float newFeedback);
-    void setMix(float newMix);
+    //==============================================================================
+    // Parameters
+    // OTT
+    float ottDepth = 0.5f;      // 0 = bypassed, 1 = full up+down compression
+    float ottTime = 0.3f;       // 0 = fast envelope, 1 = slow envelope
+    float ottUpward = 0.0f;     // 0 = no upward compression, 1 = strong
+    float ottDownward = 0.5f;   // 0 = no downward compression, 1 = strong
+    float lowGainDb = 0.0f;     // dB
+    float midGainDb = 0.0f;     // dB
+    float highGainDb = 0.0f;    // dB
+    float inputGainDb = 0.0f;   // dB
+    float outputGainDb = 0.0f;  // dB
+
+    // Delay
+    float delayTimeMs = 350.0f;     // ms; clamped in setDelayTime()
+    float delayFeedback = 0.35f;    // 0-1; clamped in setFeedback()
+    float delayMix = 0.3f;          // 0-1, clamped in setMix()
+    
 
 private:
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)
-
-    static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-    void updateOttParametersFromApvts();
  
     // Adding OTT compressor
     OttCompressor ottCompressor;
     juce::dsp::Gain<float> inputGainProcessor, outputGainProcessor; 
 
+    
     // Delay parameters: defaults to this until setters are called
     float delayTime = 350.0f;   // ms
     float feedback = 0.35f;     // percentage (each repeat is 35% as loud as the one before it.)
     float mix = 0.3f;           // percentage
     double currentSampleRate = 48000.0;  // Hz
-    static constexpr double maxDelayTimeSeconds = 4.0; // sec; reapplied every prepareToPlay() so the ceiling stays 4 seconds regardless of sample rate
+
+    // sec; capacity in samples is set in prepareToPlay(), once the real sample rate is known
+    // reapplied every prepareToPlay() so the ceiling stays 4 seconds regardless of sample rate
+    static constexpr double maxDelayTimeSeconds = 4.0; 
 
     // Adding delay as a member
-    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine; // capacity in samples is set in prepareToPlay(), once the real sample rate is known
+    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine;
+
+    // Delay setters
+    void setDelayTime(float newDelayTime);
+    void setFeedback(float newFeedback);
+    void setMix(float newMix);
 };

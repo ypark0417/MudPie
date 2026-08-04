@@ -334,7 +334,6 @@ delayLine.setMaximumDelayInSamples((int)(maxDelayTimeSeconds * sampleRate));
 - Calling `juce::dsp::DelayLine::setMaximumDelayInSamples(int)` in `prepareToPlay` can solve the problem of inconsistent maximum capacity.
 
 
-
 ---
 
 

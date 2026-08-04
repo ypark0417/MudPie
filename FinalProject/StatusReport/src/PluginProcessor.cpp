@@ -100,14 +100,25 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     outputGainProcessor.prepare(spec);
     inputGainProcessor.setRampDurationSeconds(0.02);
     outputGainProcessor.setRampDurationSeconds(0.02);
-    inputGainProcessor.setGainDecibels(0.0f);
-    outputGainProcessor.setGainDecibels(0.0f);
 
     // Prepare Delay
     delayLine.setMaximumDelayInSamples((int)(maxDelayTimeSeconds * sampleRate));
     delayLine.prepare(spec);
     delayLine.reset();
-    setDelayTime(delayTime);   // re-applies the current delayTime in samples
+
+    // Set OTT Parameters
+    ottCompressor.setDepthAmount(ottDepth);
+    ottCompressor.setTimeAmount(ottTime);
+    ottCompressor.setUpwardAmount(ottUpward);
+    ottCompressor.setDownwardAmount(ottDownward);
+    ottCompressor.setBandGainsDb(lowGainDb, midGainDb, highGainDb);
+    inputGainProcessor.setGainDecibels(inputGainDb);
+    outputGainProcessor.setGainDecibels(outputGainDb);
+
+    // Set delay parameters
+    setDelayTime(delayTimeMs);   // re-applies the current delayTime in samples
+    setFeedback(delayFeedback);
+    setMix(delayMix);
 }
 
 void AudioPluginAudioProcessor::releaseResources()
@@ -149,12 +160,24 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     auto totalNumInputChannels  = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
 
-    // In case we have more outputs than inputs, this code clears any output channels that didn't contain input data.
-    // This is here to avoid people getting screaming feedback when they first compile a plugin,
-    // but obviously you don't need to keep this code if your algorithm always overwrites all the output channels.
+    // In case we have more outputs than inputs, this code clears any output channels that didn't contain input data
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
 
+    // Pull the latest slider-set values
+    // OTT
+    ottCompressor.setDepthAmount(ottDepth);
+    ottCompressor.setTimeAmount(ottTime);
+    ottCompressor.setUpwardAmount(ottUpward);
+    ottCompressor.setDownwardAmount(ottDownward);
+    ottCompressor.setBandGainsDb(lowGainDb, midGainDb, highGainDb);
+    inputGainProcessor.setGainDecibels(inputGainDb);
+    outputGainProcessor.setGainDecibels(outputGainDb);
+    // Delay
+    setDelayTime (delayTimeMs);
+    setFeedback(delayFeedback);
+    setMix(delayMix);
+    
     // Process OTT Compressor
     juce::dsp::AudioBlock<float> block(buffer);
     juce::dsp::ProcessContextReplacing<float> context(block);
@@ -189,7 +212,7 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
 //==============================================================================
 bool AudioPluginAudioProcessor::hasEditor() const
 {
-    return false; // (change this to false if you choose to not supply an editor)
+    return true; // (change this to false if you choose to not supply an editor)
 }
 
 juce::AudioProcessorEditor* AudioPluginAudioProcessor::createEditor()
@@ -214,8 +237,8 @@ void AudioPluginAudioProcessor::setStateInformation (const void* data, int sizeI
 }
 
 //==============================================================================
-void AudioPluginAudioProcessor::setDelayTime(float newDelayTime)
-{
+// Delay setters
+void AudioPluginAudioProcessor::setDelayTime(float newDelayTime)  {
     // Convert maximum delay time to ms
     float maxDelayMs = (float)(maxDelayTimeSeconds * 1000.0);
     // Set clamping range
@@ -224,14 +247,11 @@ void AudioPluginAudioProcessor::setDelayTime(float newDelayTime)
     delayLine.setDelay((float)(delayTime * 0.001 * currentSampleRate));
 }
  
-void AudioPluginAudioProcessor::setFeedback(float newFeedback)
-{
-    // Clamp below 1.0 so every repeat is guaranteed to be quieter
+void AudioPluginAudioProcessor::setFeedback(float newFeedback) {
     feedback = juce::jlimit(0.0f, 1.0f, newFeedback);
 }
  
-void AudioPluginAudioProcessor::setMix(float newMix)
-{
+void AudioPluginAudioProcessor::setMix(float newMix) {
     mix = juce::jlimit(0.0f, 1.0f, newMix);
 }
 
