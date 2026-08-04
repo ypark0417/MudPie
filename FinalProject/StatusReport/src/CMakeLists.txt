@@ -77,7 +77,6 @@ add_subdirectory("${CMAKE_SOURCE_DIR}/JUCE/extras/AudioPluginHost"
 # Build the plug-in before running the host so the latest bundle is installed
 add_dependencies(AudioPluginHost MudPie_VST3 MudPie_AU)
 
-
 # (Optional) pass a .filtergraph when launching from an IDE
 set(HOST_GRAPH "${CMAKE_SOURCE_DIR}/MudPie.filtergraph" CACHE FILEPATH "")
 set_property(TARGET AudioPluginHost PROPERTY VS_DEBUGGER_COMMAND_ARGUMENTS "${HOST_GRAPH}")

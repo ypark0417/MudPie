@@ -106,7 +106,7 @@ public:
                 gainDb *= depthAmount;
  
                 // Apply gain
-                out[sample] = inputSample * juce::Decibels::decibelsToGain (gainDb);
+                out[sample] = inputSample * juce::Decibels::decibelsToGain(gainDb);
             }
         }
     }

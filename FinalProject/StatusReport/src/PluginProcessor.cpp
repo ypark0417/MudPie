@@ -178,10 +178,10 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     setFeedback(delayFeedback);
     setMix(delayMix);
     
-    // Process OTT Compressor
     juce::dsp::AudioBlock<float> block(buffer);
     juce::dsp::ProcessContextReplacing<float> context(block);
-    
+
+    // Process OTT Compressor
     inputGainProcessor.process(context);
     ottCompressor.process(context);
     outputGainProcessor.process(context);
