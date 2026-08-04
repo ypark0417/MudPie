@@ -307,6 +307,31 @@ After modification, I had a working plugin.
 - `SmoothedValue<FloatType> gain;` defaltes to 0 linear gain, not unity gain.
 
 
+### Exchange 9: Setting Delay Time Maximum Capacity
+
+**Prompt:** [While reading AI generated code below] Why are you fixing the maximum capacity of delay time? I think having a fixed capacity is illogical because delay time should reflect whatever the user sets it to. Also, setting it this way would make the actual maximum delay time different every time the sample rate changes.
+```cpp
+static constexpr int maxDelayLineSamples = 192000;
+juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine { maxDelayLineSamples };
+```
+
+**Response Summary:** `processBlock()` runs on the audio thread, and one of the hard rules of real-time audio programming is: never allocate or free memory while processing audio. So a delay line's internal buffer has to be allocated once, ahead of time, before real-time processing starts. That's what `juce::dsp::DelayLine`'s constructor argument does: it grabs a block of memory upfront and commits to never resizing it while the audio thread is running. Because of this, delay line cannot honor "whatever the user set it to" if that request exceeds how many past samples the buffer physically has room for.
+
+The part where your instinct is right is that this specific ceiling is inconsistent in a way that would confuse a user. The fix isn't to remove the ceiling, but it's making the ceiling consistent in the unit that actually matters to a user: time, not samples. JUCE's `DelayLine` has a method for exactly this, `setMaximumDelayInSamples(int)`, which reallocates the buffer to a new sample count. You should ever call it from the audio thread, but `prepareToPlay()` is the right place to call. This way, `prepareToPlay()` could compute the sample count every time it's called, from a fixed `seconds * the actual sample rate`.
+
+#### Code Change
+After:
+```cpp
+static constexpr double maxDelayTimeSeconds = 4.0;   // in seconds now, not samples
+juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine; // capacity in samples is set in prepareToPlay(), once the real sample rate is known
+
+// In PluginProcessor.cpp prepareToPlay()
+delayLine.setMaximumDelayInSamples((int)(maxDelayTimeSeconds * sampleRate));
+```
+
+#### What I learned
+- Setting a delay time maximum capacity is necessary beacause of real-time contraints. Since you cannot resize the buffer while real-time processing, there needs to be a fixed size before the real-time processing starts.
+- Calling `juce::dsp::DelayLine::setMaximumDelayInSamples(int)` in `prepareToPlay` can solve the problem of inconsistent maximum capacity.
 
 
 

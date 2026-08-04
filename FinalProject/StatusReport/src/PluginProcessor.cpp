@@ -104,9 +104,10 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     outputGainProcessor.setGainDecibels(0.0f);
 
     // Prepare Delay
+    delayLine.setMaximumDelayInSamples((int)(maxDelayTimeSeconds * sampleRate));
     delayLine.prepare(spec);
     delayLine.reset();
-    delayLine.setDelay((float)(delayTime * 0.001 * currentSampleRate));
+    setDelayTime(delayTime);   // re-applies the current delayTime in samples
 }
 
 void AudioPluginAudioProcessor::releaseResources()
@@ -210,6 +211,28 @@ void AudioPluginAudioProcessor::setStateInformation (const void* data, int sizeI
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
     juce::ignoreUnused(data, sizeInBytes);
+}
+
+//==============================================================================
+void AudioPluginAudioProcessor::setDelayTime(float newDelayTime)
+{
+    // Convert maximum delay time to ms
+    float maxDelayMs = (float)(maxDelayTimeSeconds * 1000.0);
+    // Set clamping range
+    delayTime = juce::jlimit(0.0f, maxDelayMs, newDelayTime);
+    // Convert delayTime to samples
+    delayLine.setDelay((float)(delayTime * 0.001 * currentSampleRate));
+}
+ 
+void AudioPluginAudioProcessor::setFeedback(float newFeedback)
+{
+    // Clamp below 1.0 so every repeat is guaranteed to be quieter
+    feedback = juce::jlimit(0.0f, 1.0f, newFeedback);
+}
+ 
+void AudioPluginAudioProcessor::setMix(float newMix)
+{
+    mix = juce::jlimit(0.0f, 1.0f, newMix);
 }
 
 //==============================================================================

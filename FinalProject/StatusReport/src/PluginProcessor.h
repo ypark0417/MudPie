@@ -44,6 +44,11 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    // Delay parameter setters
+    void setDelayTime(float newDelayTime);
+    void setFeedback(float newFeedback);
+    void setMix(float newMix);
+
 private:
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)
@@ -55,14 +60,13 @@ private:
     OttCompressor ottCompressor;
     juce::dsp::Gain<float> inputGainProcessor, outputGainProcessor; 
 
-    // Adding the delay as a member
-    // DelayLine only stores/retrieves samples; feedback and wet/dry mix are handled manually in processBlock()
-    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine { 192000 }; // max delay capacity in samples just for testing (96kHz * 2sec)
- 
-    // Delay parameters (hardcoded for now, just to hear it working)
+    // Delay parameters: defaults to this until setters are called
     float delayTime = 350.0f;   // ms
     float feedback = 0.35f;     // percentage (each repeat is 35% as loud as the one before it.)
     float mix = 0.3f;           // percentage
-    double currentSampleRate = 44100.0;  // Hz
+    double currentSampleRate = 48000.0;  // Hz
+    static constexpr double maxDelayTimeSeconds = 4.0; // sec; reapplied every prepareToPlay() so the ceiling stays 4 seconds regardless of sample rate
 
+    // Adding delay as a member
+    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine; // capacity in samples is set in prepareToPlay(), once the real sample rate is known
 };
