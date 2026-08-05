@@ -28,3 +28,5 @@ Document 3-5 instances where AI collaboration led to breakthrough understanding:
 - How AI assistance evolved throughout project
 - Balance achieved between assistance and understanding
 - Recommendations for future students
+    - Sometimes doesn't name variables logically
+    - parameter values may not be appropriate

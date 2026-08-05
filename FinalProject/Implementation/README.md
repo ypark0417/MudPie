@@ -1,5 +1,5 @@
 Aug 4-6:
-- [ ] Add the limiter at the end of the processing chain
+- [x] Add the limiter at the end of the processing chain
 - [ ] Link the OTT and delay into OttDelayChain
 - [ ] Implement the user-configurable number of OTT -> Delay chains
 - [ ] Complete and organize code comments
@@ -60,6 +60,10 @@ Create a comprehensive user manual that assumes no prior knowledge of your proje
 - Performance constraints
 - Platform-specific issues
 - Future improvement areas
+
+juce::dsp::Limiter:
+- It's a fixed-ratio (10:1-ish) limiter with a very fast attack, so setThreshold is really your ceiling and setRelease is your only shaping control.
+- It doesn't add lookahead, so it's a "brickwall-ish" limiter, not a true lookahead brickwall. The limiter detects the signal level, then applies gain reduction based on that detection: due to is tiny reaction time, may get occasional transient overshoot on very fast attacks.
 
 
 ---

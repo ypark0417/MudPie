@@ -39,6 +39,12 @@ Include at least 5 significant decisions.
 - Edge case handling
 - Performance benchmarks
 
+- Separate testing for each effect
+
+#### Test 6
+**Test Executed:** This was a test with only the limiter. Intentionally increase the input gain to +5.0 dB, so it was peaking at +4.99 dB, resulting in clipping artifacts. The audio before the limiter: `test_6_limiter_before.wav`
+**Test Audio Results:** `test_6_limiter_after.wav` It was confirmed in the DAW that it was no longer peaking above 0 dB, and the clipping artifacts were no longer audible.
+
 **6. Code Walkthrough**
 Select 2-3 critical code sections and explain:
 - Why this approach was chosen

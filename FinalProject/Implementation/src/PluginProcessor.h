@@ -60,17 +60,22 @@ public:
     // Delay
     float delayTimeMs = 350.0f;     // ms; clamped in setDelayTime()
     float delayFeedback = 0.35f;    // 0-1; clamped in setFeedback()
-    float delayMix = 0.3f;          // 0-1, clamped in setMix()
-    
+    float delayMix = 0.3f;          // 0-1; clamped in setMix()
 
+    // Limiter
+    float limiterThresholdDb = -0.5f; // dB; ceiling
+    float limiterReleaseMs = 50.0f;   // ms; release of the limiter's gain reduction
+    
 private:
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)
  
+    //==============================================================================
     // Adding OTT compressor
     OttCompressor ottCompressor;
-    juce::dsp::Gain<float> inputGainProcessor, outputGainProcessor; 
+    juce::dsp::Gain<float> inputGainProcessor, outputGainProcessor;
 
+    //==============================================================================
     // Delay parameters: defaults to this until setters are called
     float delayTime = 350.0f;   // ms
     float feedback = 0.35f;     // percentage (each repeat is 35% as loud as the one before it.)
@@ -88,4 +93,8 @@ private:
     void setDelayTime(float newDelayTime);
     void setFeedback(float newFeedback);
     void setMix(float newMix);
+
+    //==============================================================================
+    // Adding Limiter
+    juce::dsp::Limiter<float> limiter;
 };

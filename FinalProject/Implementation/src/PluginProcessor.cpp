@@ -106,6 +106,10 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
     delayLine.prepare(spec);
     delayLine.reset();
 
+    // Prepare Limiter (last stage in the chain)
+    limiter.prepare(spec);
+    limiter.reset();
+
     // Set OTT Parameters
     ottCompressor.setDepthAmount(ottDepth);
     ottCompressor.setTimeAmount(ottTime);
@@ -126,6 +130,7 @@ void AudioPluginAudioProcessor::releaseResources()
     // When playback stops, you can use this as an opportunity to free up any spare memory, etc.
     ottCompressor.reset();
     delayLine.reset();
+    limiter.reset();
 }
 
 bool AudioPluginAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -154,20 +159,19 @@ bool AudioPluginAudioProcessor::isBusesLayoutSupported (const BusesLayout& layou
 void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
                                               juce::MidiBuffer& midiMessages)
 {
-    // juce::Time to measure latency (getUTCOffsetSeconds)
-    // PluginHost for CPU
-    
     juce::ignoreUnused (midiMessages);
     juce::ScopedNoDenormals noDenormals;
 
-    auto totalNumInputChannels  = getTotalNumInputChannels();
+    auto totalNumInputChannels = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
 
-    // In case we have more outputs than inputs, this code clears any output channels that didn't contain input data
+    // Clears any output channels that didn't contain input data
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
 
+    //==============================================================================
     // Pull the latest slider-set values
+
     // OTT
     ottCompressor.setDepthAmount(ottDepth);
     ottCompressor.setTimeAmount(ottTime);
@@ -176,11 +180,17 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     ottCompressor.setBandGainsDb(lowGainDb, midGainDb, highGainDb);
     inputGainProcessor.setGainDecibels(inputGainDb);
     outputGainProcessor.setGainDecibels(outputGainDb);
+
     // Delay
     setDelayTime(delayTimeMs);
     setFeedback(delayFeedback);
     setMix(delayMix);
+
+    // Limiter
+    limiter.setThreshold(limiterThresholdDb);
+    limiter.setRelease(limiterReleaseMs);
     
+    //==============================================================================
     juce::dsp::AudioBlock<float> block(buffer);
     juce::dsp::ProcessContextReplacing<float> context(block);
 
@@ -211,7 +221,8 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         }
     }
 
-
+    // Process Limiter
+    limiter.process(context);
 }
 
 //==============================================================================
