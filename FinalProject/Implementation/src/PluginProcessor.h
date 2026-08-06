@@ -2,7 +2,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
 
-#include "OttCompressor.h"
+#include "OttDelayChain.h"
 
 //==============================================================================
 class AudioPluginAudioProcessor final : public juce::AudioProcessor
@@ -36,9 +36,9 @@ public:
     //==============================================================================
     int getNumPrograms() override;
     int getCurrentProgram() override;
-    void setCurrentProgram (int index) override;
+    void setCurrentProgram(int index) override;
     const juce::String getProgramName (int index) override;
-    void changeProgramName (int index, const juce::String& newName) override;
+    void changeProgramName(int index, const juce::String& newName) override;
 
     //==============================================================================
     void getStateInformation (juce::MemoryBlock& destData) override;
@@ -65,36 +65,29 @@ public:
     // Limiter
     float limiterThresholdDb = -0.5f; // dB; ceiling
     float limiterReleaseMs = 50.0f;   // ms; release of the limiter's gain reduction
+
+    // OttDelayChain
+    int numOttDelayChain = 1;
+    static constexpr int maxOttDelayChains = 10;
     
 private:
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)
  
     //==============================================================================
-    // Adding OTT compressor
-    OttCompressor ottCompressor;
+    // Adding Gain Processor
     juce::dsp::Gain<float> inputGainProcessor, outputGainProcessor;
 
-    //==============================================================================
-    // Delay parameters: defaults to this until setters are called
-    float delayTime = 350.0f;   // ms
-    float feedback = 0.35f;     // percentage (each repeat is 35% as loud as the one before it.)
-    float mix = 0.3f;           // percentage
-    double currentSampleRate = 48000.0;  // Hz
-
-    // sec; capacity in samples is set in prepareToPlay(), once the real sample rate is known
-    // reapplied every prepareToPlay() so the ceiling stays 4 seconds regardless of sample rate
-    static constexpr double maxDelayTimeSeconds = 4.0; 
-
-    // Adding delay as a member
-    juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine;
-
-    // Delay setters
-    void setDelayTime(float newDelayTime);
-    void setFeedback(float newFeedback);
-    void setMix(float newMix);
-
-    //==============================================================================
     // Adding Limiter
     juce::dsp::Limiter<float> limiter;
+
+    //==============================================================================
+    // Adding OttDelayChain
+    std::array<OttDelayChain, (size_t) maxOttDelayChains> chains;
+
+    // Returns numOttDelayChains clamped to 1-maxOttDelayChains
+    int getNumActiveChains() const;
+
+    // Copies all of PluginProcessor's current Ott/Delay parameters' values into one chain
+    void applyChainParams(OttDelayChain& chain);
 };

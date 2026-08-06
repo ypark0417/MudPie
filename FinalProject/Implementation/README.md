@@ -62,7 +62,7 @@ Create a comprehensive user manual that assumes no prior knowledge of your proje
 - Future improvement areas
 
 juce::dsp::Limiter:
-- It's a fixed-ratio (10:1-ish) limiter with a very fast attack, so setThreshold is really your ceiling and setRelease is your only shaping control.
+- It's a fixed-ratio limiter with a very fast attack, so setThreshold is really your ceiling and setRelease is your only shaping control.
 - It doesn't add lookahead, so it's a "brickwall-ish" limiter, not a true lookahead brickwall. The limiter detects the signal level, then applies gain reduction based on that detection: due to is tiny reaction time, may get occasional transient overshoot on very fast attacks.
 
 

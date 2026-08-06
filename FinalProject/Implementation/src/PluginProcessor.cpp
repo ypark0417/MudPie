@@ -54,7 +54,7 @@ bool AudioPluginAudioProcessor::isMidiEffect() const
 double AudioPluginAudioProcessor::getTailLengthSeconds() const
 {
     // The delay's feedback loop means audio keeps ringing out after the input stops. Give it a few seconds so hosts don't cut it off right away.
-    return 3.0;
+    return 5.0;
 }
 
 int AudioPluginAudioProcessor::getNumPrograms()
@@ -89,48 +89,57 @@ void AudioPluginAudioProcessor::prepareToPlay (double sampleRate, int samplesPer
 {
     juce::dsp::ProcessSpec spec;
     spec.sampleRate = sampleRate;
-    spec.maximumBlockSize = (juce::uint32) samplesPerBlock;     // what is juce::uint32 
-    spec.numChannels = (juce::uint32) getTotalNumOutputChannels();
- 
-    currentSampleRate = sampleRate;
- 
-    // Prepare the OTT compressor
-    ottCompressor.prepare(spec);
+    spec.maximumBlockSize = (juce::uint32)samplesPerBlock;
+    spec.numChannels = (juce::uint32)getTotalNumOutputChannels();
+  
     inputGainProcessor.prepare(spec);
     outputGainProcessor.prepare(spec);
     inputGainProcessor.setRampDurationSeconds(0.02);
     outputGainProcessor.setRampDurationSeconds(0.02);
 
-    // Prepare Delay
-    delayLine.setMaximumDelayInSamples((int)(maxDelayTimeSeconds * sampleRate));
-    delayLine.prepare(spec);
-    delayLine.reset();
-
     // Prepare Limiter (last stage in the chain)
     limiter.prepare(spec);
     limiter.reset();
 
-    // Set OTT Parameters
-    ottCompressor.setDepthAmount(ottDepth);
-    ottCompressor.setTimeAmount(ottTime);
-    ottCompressor.setUpwardAmount(ottUpward);
-    ottCompressor.setDownwardAmount(ottDownward);
-    ottCompressor.setBandGainsDb(lowGainDb, midGainDb, highGainDb);
+    // Prepare OttDelayChain
+    for (size_t i = 0; i < chains.size(); ++i) {
+        OttDelayChain& chain = chains[i];
+        
+        chain.prepare(spec);
+        applyChainParams(chain);
+    }
+    
+    // Set Gain Parameters
     inputGainProcessor.setGainDecibels(inputGainDb);
     outputGainProcessor.setGainDecibels(outputGainDb);
 
-    // Set delay parameters
-    setDelayTime(delayTimeMs);   // re-applies the current delayTime in samples
-    setFeedback(delayFeedback);
-    setMix(delayMix);
+    // Set Limiter Parameters
+    limiter.setThreshold(limiterThresholdDb);
+    limiter.setRelease(limiterReleaseMs);
 }
 
 void AudioPluginAudioProcessor::releaseResources()
 {
     // When playback stops, you can use this as an opportunity to free up any spare memory, etc.
-    ottCompressor.reset();
-    delayLine.reset();
+    for (size_t i = 0; i < chains.size(); ++i) {
+        OttDelayChain& chain = chains[i];
+
+        chain.reset();
+    }
+
     limiter.reset();
+}
+
+// Returns numOttDelayChains clamped to 1-maxOttDelayChains
+int AudioPluginAudioProcessor::getNumActiveChains() const
+{
+
+}
+
+// Copies all of PluginProcessor's current Ott/Delay parameters' values into one chain
+void AudioPluginAudioProcessor::applyChainParams(OttDelayChain& chain)
+{
+
 }
 
 bool AudioPluginAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -159,7 +168,7 @@ bool AudioPluginAudioProcessor::isBusesLayoutSupported (const BusesLayout& layou
 void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
                                               juce::MidiBuffer& midiMessages)
 {
-    juce::ignoreUnused (midiMessages);
+    juce::ignoreUnused(midiMessages);
     juce::ScopedNoDenormals noDenormals;
 
     auto totalNumInputChannels = getTotalNumInputChannels();
@@ -199,28 +208,6 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     ottCompressor.process(context);
     outputGainProcessor.process(context);
 
-    // Process Delay
-    // DelayLine itself only stores/retrieves samples, so feedback and wet/dry mix are coded by hand
-    auto numChannels = block.getNumChannels();
-    auto numSamples  = block.getNumSamples();
- 
-    for (int channel = 0; channel < (int)numChannels; ++channel) {
-        auto* channelData = block.getChannelPointer((size_t)channel);
- 
-        for (int sample = 0; sample < (int)numSamples; ++sample) {
-            auto dryInput = channelData[sample];
- 
-            // Read the sample sitting in the DelayLine private buffer from a set amount of samples ago
-            auto delayedSample = delayLine.popSample(channel);
- 
-            // Write dry + echos into the same DelayLine buffer
-            delayLine.pushSample(channel, dryInput + delayedSample * feedback);
-
-            // Blend dry and wet signal by mix amount and write the sample value into the output buffer
-            channelData[sample] = dryInput * (1.0f - mix) + delayedSample * mix;
-        }
-    }
-
     // Process Limiter
     limiter.process(context);
 }
@@ -250,25 +237,6 @@ void AudioPluginAudioProcessor::setStateInformation (const void* data, int sizeI
     // You should use this method to restore your parameters from this memory block,
     // whose contents will have been created by the getStateInformation() call.
     juce::ignoreUnused(data, sizeInBytes);
-}
-
-//==============================================================================
-// Delay setters
-void AudioPluginAudioProcessor::setDelayTime(float newDelayTime)  {
-    // Convert maximum delay time to ms
-    float maxDelayMs = (float)(maxDelayTimeSeconds * 1000.0);
-    // Set clamping range
-    delayTime = juce::jlimit(0.0f, maxDelayMs, newDelayTime);
-    // Convert delayTime to samples
-    delayLine.setDelay((float)(delayTime * 0.001 * currentSampleRate));
-}
- 
-void AudioPluginAudioProcessor::setFeedback(float newFeedback) {
-    feedback = juce::jlimit(0.0f, 1.0f, newFeedback);
-}
- 
-void AudioPluginAudioProcessor::setMix(float newMix) {
-    mix = juce::jlimit(0.0f, 1.0f, newMix);
 }
 
 //==============================================================================
