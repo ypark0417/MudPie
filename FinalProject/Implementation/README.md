@@ -6,11 +6,14 @@ Aug 4-6:
 - [x] Connect all DSP components
 
 Aug 7-9:
-- [ ] Add GUI parameter sliders
-- [ ] Verify parameter updates during real-time playback
-- [ ] Test sequential processing with multiple effect chains
+7
+- [x] Add GUI parameter sliders
+- [x] Verify parameter updates during real-time playback
+- [x] Test sequential processing with multiple effect chains
 - [ ] Test parameter ranges
 - [ ] Avoid audio dropouts and unstable output
+
+8
 - [ ] Optimize CPU usage
 - [ ] Complete and organize code comments
 - [ ] Document tests and AI Conversation Log
@@ -62,6 +65,8 @@ Create a comprehensive user manual that assumes no prior knowledge of your proje
 juce::dsp::Limiter:
 - It's a fixed-ratio limiter with a very fast attack, so setThreshold is really your ceiling and setRelease is your only shaping control.
 - It doesn't add lookahead, so it's a "brickwall-ish" limiter, not a true lookahead brickwall. The limiter detects the signal level, then applies gain reduction based on that detection: due to is tiny reaction time, may get occasional transient overshoot on very fast attacks.
+
+- Cannot turn on/off ott/delay separately to audition each
 
 
 ---

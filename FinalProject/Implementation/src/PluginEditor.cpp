@@ -8,7 +8,159 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     juce::ignoreUnused (processorRef);
     // Make sure that before the constructor has finished, you've set the
     // editor's size to whatever you need it to be.
-    setSize (400, 300);
+    setSize (600, 300);
+
+    //==============================================================================
+    // Ott Compressor
+
+    // Depth Slider
+    ottDepthSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    ottDepthSlider.setRange (0.0, 1.0, 0.01);
+    ottDepthSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    ottDepthSlider.setPopupDisplayEnabled (true, false, this);
+    ottDepthSlider.setTextValueSuffix (" Depth");
+    ottDepthSlider.setValue (processorRef.ottDepth);
+    ottDepthSlider.setBounds (20, 30, 50, 50);
+    ottDepthSlider.addListener (this);
+    addAndMakeVisible (&ottDepthSlider);
+
+    // Time Slider
+    ottTimeSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    ottTimeSlider.setRange (0.0, 1.0, 0.01);
+    ottTimeSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    ottTimeSlider.setPopupDisplayEnabled (true, false, this);
+    ottTimeSlider.setTextValueSuffix (" Time");
+    ottTimeSlider.setValue (processorRef.ottTime);
+    ottTimeSlider.setBounds (80, 30, 50, 50);
+    ottTimeSlider.addListener (this);
+    addAndMakeVisible (&ottTimeSlider);
+
+    // Upward Slider
+    ottUpwardSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    ottUpwardSlider.setRange (0.0, 1.0, 0.01);
+    ottUpwardSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    ottUpwardSlider.setPopupDisplayEnabled (true, false, this);
+    ottUpwardSlider.setTextValueSuffix (" Upward");
+    ottUpwardSlider.setValue (processorRef.ottUpward);
+    ottUpwardSlider.setBounds (140, 30, 50, 50);
+    ottUpwardSlider.addListener (this);
+    addAndMakeVisible (&ottUpwardSlider);
+
+    // Downward Slider
+    ottDownwardSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    ottDownwardSlider.setRange (0.0, 1.0, 0.01);
+    ottDownwardSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    ottDownwardSlider.setPopupDisplayEnabled (true, false, this);
+    ottDownwardSlider.setTextValueSuffix (" Downward");
+    ottDownwardSlider.setValue (processorRef.ottDownward);
+    ottDownwardSlider.setBounds (200, 30, 50, 50);
+    ottDownwardSlider.addListener (this);
+    addAndMakeVisible (&ottDownwardSlider);
+
+    // Low Gain Slider
+    ottLowGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    ottLowGainSlider.setRange (-24.0, 24.0, 0.1);
+    ottLowGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    ottLowGainSlider.setPopupDisplayEnabled (true, false, this);
+    ottLowGainSlider.setTextValueSuffix (" Low dB");
+    ottLowGainSlider.setValue (processorRef.lowGainDb);
+    ottLowGainSlider.setBounds (260, 30, 50, 50);
+    ottLowGainSlider.addListener (this);
+    addAndMakeVisible (&ottLowGainSlider);
+
+    // Mid Gain Slider
+    ottMidGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    ottMidGainSlider.setRange (-24.0, 24.0, 0.1);
+    ottMidGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    ottMidGainSlider.setPopupDisplayEnabled (true, false, this);
+    ottMidGainSlider.setTextValueSuffix (" Mid dB");
+    ottMidGainSlider.setValue (processorRef.midGainDb);
+    ottMidGainSlider.setBounds (320, 30, 50, 50);
+    ottMidGainSlider.addListener (this);
+    addAndMakeVisible (&ottMidGainSlider);
+
+    // High Gain Slider
+    ottHighGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    ottHighGainSlider.setRange (-24.0, 24.0, 0.1);
+    ottHighGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    ottHighGainSlider.setPopupDisplayEnabled (true, false, this);
+    ottHighGainSlider.setTextValueSuffix (" High dB");
+    ottHighGainSlider.setValue (processorRef.highGainDb);
+    ottHighGainSlider.setBounds (380, 30, 50, 50);
+    ottHighGainSlider.addListener (this);
+    addAndMakeVisible (&ottHighGainSlider);
+
+    // Input Gain Slider
+    ottInGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    ottInGainSlider.setRange (-24.0, 24.0, 0.1);
+    ottInGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    ottInGainSlider.setPopupDisplayEnabled (true, false, this);
+    ottInGainSlider.setTextValueSuffix (" In dB");
+    ottInGainSlider.setValue (processorRef.inputGainDb);
+    ottInGainSlider.setBounds (440, 30, 50, 50);
+    ottInGainSlider.addListener (this);
+    addAndMakeVisible (&ottInGainSlider);
+
+    // Output Gain Slider
+    ottOutGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    ottOutGainSlider.setRange (-24.0, 24.0, 0.1);
+    ottOutGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    ottOutGainSlider.setPopupDisplayEnabled (true, false, this);
+    ottOutGainSlider.setTextValueSuffix (" Out dB");
+    ottOutGainSlider.setValue (processorRef.outputGainDb);
+    ottOutGainSlider.setBounds (500, 30, 50, 50);
+    ottOutGainSlider.addListener (this);
+    addAndMakeVisible (&ottOutGainSlider);
+
+    //==============================================================================
+    // Feedback Delay (second row)
+
+    // Delay Time Slider
+    delayTimeSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    delayTimeSlider.setRange (0.0, 4000.0, 1.0);
+    delayTimeSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    delayTimeSlider.setPopupDisplayEnabled (true, false, this);
+    delayTimeSlider.setTextValueSuffix (" ms");
+    delayTimeSlider.setValue (processorRef.delayTimeMs);
+    delayTimeSlider.setBounds (20, 130, 50, 50);
+    delayTimeSlider.addListener (this);
+    addAndMakeVisible (&delayTimeSlider);
+ 
+    // Delay Feedback Slider
+    delayFeedbackSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    delayFeedbackSlider.setRange (0.0, 0.9, 0.01);
+    delayFeedbackSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    delayFeedbackSlider.setPopupDisplayEnabled (true, false, this);
+    delayFeedbackSlider.setTextValueSuffix (" Feedback");
+    delayFeedbackSlider.setValue (processorRef.delayFeedback);
+    delayFeedbackSlider.setBounds (80, 130, 50, 50);
+    delayFeedbackSlider.addListener (this);
+    addAndMakeVisible (&delayFeedbackSlider);
+ 
+    // Delay Mix Slider
+    delayMixSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    delayMixSlider.setRange (0.0, 1.0, 0.01);
+    delayMixSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    delayMixSlider.setPopupDisplayEnabled (true, false, this);
+    delayMixSlider.setTextValueSuffix (" Mix");
+    delayMixSlider.setValue (processorRef.delayMix);
+    delayMixSlider.setBounds (140, 130, 50, 50);
+    delayMixSlider.addListener (this);
+    addAndMakeVisible (&delayMixSlider);
+
+    //==============================================================================
+    // OttDelayChain (third row)
+
+    // Chain Count (integer count)
+    numOttDelayChainsSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    numOttDelayChainsSlider.setRange (1.0, (double) AudioPluginAudioProcessor::maxOttDelayChains, 1.0);
+    numOttDelayChainsSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    numOttDelayChainsSlider.setPopupDisplayEnabled (true, false, this);
+    numOttDelayChainsSlider.setTextValueSuffix (" Chains");
+    numOttDelayChainsSlider.setValue (processorRef.numOttDelayChains);
+    numOttDelayChainsSlider.setBounds (20, 210, 50, 50);
+    numOttDelayChainsSlider.addListener (this);
+    addAndMakeVisible (&numOttDelayChainsSlider);
 }
 
 AudioPluginAudioProcessorEditor::~AudioPluginAudioProcessorEditor()
@@ -21,13 +173,39 @@ void AudioPluginAudioProcessorEditor::paint (juce::Graphics& g)
     // (Our component is opaque, so we must completely fill the background with a solid colour)
     g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
 
-    g.setColour (juce::Colours::white);
-    g.setFont (15.0f);
-    g.drawFittedText ("Hello World!", getLocalBounds(), juce::Justification::centred, 1);
+    // g.setColour (juce::Colours::white);
+    // g.setFont (15.0f);
+    // g.drawFittedText ("Hello World!", getLocalBounds(), juce::Justification::centred, 1);
 }
 
 void AudioPluginAudioProcessorEditor::resized()
 {
     // This is generally where you'll want to lay out the positions of any
     // subcomponents in your editor..
+}
+
+void AudioPluginAudioProcessorEditor::sliderValueChanged (juce::Slider *slider)
+{
+    juce::ignoreUnused(slider);
+
+    // OTT
+    processorRef.ottDepth = static_cast<float> (ottDepthSlider.getValue());
+    processorRef.ottTime = static_cast<float> (ottTimeSlider.getValue());
+    processorRef.ottUpward = static_cast<float> (ottUpwardSlider.getValue());
+    processorRef.ottDownward = static_cast<float> (ottDownwardSlider.getValue());
+
+    processorRef.lowGainDb = static_cast<float> (ottLowGainSlider.getValue());
+    processorRef.midGainDb = static_cast<float> (ottMidGainSlider.getValue());
+    processorRef.highGainDb = static_cast<float> (ottHighGainSlider.getValue());
+
+    processorRef.inputGainDb = static_cast<float> (ottInGainSlider.getValue());
+    processorRef.outputGainDb = static_cast<float> (ottOutGainSlider.getValue());
+
+    // Delay
+    processorRef.delayTimeMs = static_cast<float> (delayTimeSlider.getValue());
+    processorRef.delayFeedback = static_cast<float> (delayFeedbackSlider.getValue());
+    processorRef.delayMix = static_cast<float> (delayMixSlider.getValue());
+
+    // OttDelayChain
+    processorRef.numOttDelayChains = static_cast<int> (numOttDelayChainsSlider.getValue());
 }

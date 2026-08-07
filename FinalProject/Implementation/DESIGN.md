@@ -77,6 +77,36 @@ static constexpr int maxOttDelayChains = 10;
 **Test Audio Results:** `test_8_piano_mudpie_delayTimeMax1.wav` The feedback never stopped. When I turned off the plugin and turned it on again, the feedback was keep going without restarting from the beginning. I learned that I should cap the maximum ceiling of `delayFeedback` to below 1.   
 I again tested using `float delayFeedback = 0.9f`. The output `test_8_piano_mudpie_delayTimeMax1.wav` still had a long tail (about 1m 11sec), but it eventually ended. I decided to set the maximum to 0.9f.
 
+### Test 9
+**Test Executed:** This was a test with the entire chain, with basic GUI implemented. I wanted to test if the plugin could produce the mud pie sound that I was looking for. I started with these defalut parameter values below, and adjusted `delayTimeSlider` during real-time playback.   
+```cpp
+// OTT
+float ottDepth = 1.0f;      // 0 = bypassed, 1 = full up+down compression
+float ottTime = 1.0f;       // 0 = fast envelope, 1 = slow envelope (for both attack/release)
+float ottUpward = 0.5f;     // 0 = no upward compression, 1 = strong
+float ottDownward = 0.3f;   // 0 = no downward compression, 1 = strong
+float lowGainDb = 0.0f;     // dB
+float midGainDb = 0.0f;     // dB
+float highGainDb = 0.0f;    // dB
+float inputGainDb = 0.0f;   // dB
+float outputGainDb = 0.0f;  // dB
+
+// Delay
+float delayTimeMs = 350.0f;     // ms; clamped in setDelayTime()
+float delayFeedback = 0.5f;     // 0-1; clamped in setFeedback()
+float delayMix = 0.5f;          // 0-1; clamped in setMix()
+
+// Limiter
+float limiterThresholdDb = -0.5f; // dB; ceiling
+float limiterReleaseMs = 50.0f;   // ms; release of the limiter's gain reduction
+
+// OttDelayChain
+int numOttDelayChains = 3;
+static constexpr int maxOttDelayChains = 10;
+```
+
+**Test Audio Results:** `test_9_piano_mudpie_delayTimeAutomation1.wav` The mechanism itself seemed to work: the sound produced unique timbre and rhythm as I turned the `delayTimeSlider`. However, it had harsh zipper noises and what sounded like clipping artifacts, even though the audio was not techniquely clipping. The output should not have these harsh noises and sound smoother.
+
 
 ## Code Walkthrough
 Select 2-3 critical code sections and explain:

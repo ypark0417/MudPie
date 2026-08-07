@@ -51,7 +51,7 @@ public:
     float ottDepth = 1.0f;      // 0 = bypassed, 1 = full up+down compression
     float ottTime = 1.0f;       // 0 = fast envelope, 1 = slow envelope (for both attack/release)
     float ottUpward = 0.5f;     // 0 = no upward compression, 1 = strong
-    float ottDownward = 0.5f;   // 0 = no downward compression, 1 = strong
+    float ottDownward = 0.3f;   // 0 = no downward compression, 1 = strong
     float lowGainDb = 0.0f;     // dB
     float midGainDb = 0.0f;     // dB
     float highGainDb = 0.0f;    // dB
@@ -68,7 +68,7 @@ public:
     float limiterReleaseMs = 50.0f;   // ms; release of the limiter's gain reduction
 
     // OttDelayChain
-    int numOttDelayChains = 5;
+    int numOttDelayChains = 3;
     static constexpr int maxOttDelayChains = 10;
     
 private:
@@ -79,7 +79,7 @@ private:
     juce::dsp::Limiter<float> limiter;
 
     // Adding OttDelayChain
-    std::array<OttDelayChain, (size_t) maxOttDelayChains> chains;
+    std::array<OttDelayChain, (size_t)maxOttDelayChains> chains;
 
     // Returns numOttDelayChains clamped to 1-maxOttDelayChains
     int getNumActiveChains() const;

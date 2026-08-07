@@ -39,8 +39,55 @@ std::array<OttDelayChain, (size_t)maxOttDelayChains> chains;
 Using `std::array` instead of `std::vector` avoids allocation at runtime. But this only works because `maxOttDelayChains` is `constexpr`, which lets the compiler fix the array's size ahead of time instead of computing it while the plugin is running. I assume `const` would still work, but `constexpr` is more expicit in fixing the exact value to the variable.
 
 #### Verification Method 
+I tested with a made up fuction below to verify if `const` and `constexpr` would compile with unknown value.
+```cpp
+void function(int runtimeValue) {
+    static const int a(runtimeValue);
+    static constexpr int b(runtimeValue);
+}
+```
+There were one error message and one warning in total:
+1. error: constexpr variable 'b' must be initialized by a constant expression
+2. warning: no previous prototype for function 'function' [-Wmissing-prototypes]
+
+The warning here is obvious because the function was defined without first declaring it, and it is unrelated to `const` or `constexpr`. The error shows `constexpr` variable `b` fails to compile because `runtimeValue` isn't known until runtime. There is no error message about `const` variable `a`. This indicates that it compiles fine since `const` does not need to know the value at compile time.
 
 
+### Case 2: Reducing Output Artifacts
+#### Concept
+I wanted to understand why the output of my plugin produced such harsh artifacts (`test_9_piano_mudpie_delayTimeAutomation1.wav`).
+
+#### Initial Misunderstanding 
+I thought `juce::dsp::DelayLine::setDelay()` automatically smoothed changes to the delay time parameter.
+
+#### AI Clarification
+The main reason behind the harsh artifacts: the delay read position jumps instantly, with no interpolation between old and new position.
+
+```cpp
+void setDelayTime(float newDelayTime)  {
+    float maxDelayMs = (float)(maxDelayTimeSeconds * 1000.0);
+    delayTime = juce::jlimit(0.0f, maxDelayMs, newDelayTime);
+    delayLine.setDelay((float)(delayTime * 0.001 * currentSampleRate));
+}
+```
+- `delayLine.setDelay()` immediately moves the read position to a new point in the circular buffer. It does not smoothly transition from the old position to the new one. This means the next sample can suddenly come from a completely different part of the audio, creating a sudden change in the waveform. This discontinuity can produce an audible click.
+
+#### Implementation Result
+
+
+
+#### Verification Method 
+In the JUCE documentation, under "juce::dsp::DelayLine< SampleType, InterpolationType > Class Template Reference", it explicitly mentions: 
+"Note: If you intend to change the delay in real time, you may want to smooth changes to the delay systematically using either a ramp or a low-pass filter."
+
+
+
+### Case 3: 
+#### Concept 
+#### Initial Misunderstanding 
+#### AI Clarification
+#### Implementation Result
+#### Verification Method 
 
 ---
 
