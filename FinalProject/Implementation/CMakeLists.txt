@@ -3,7 +3,7 @@ project(MudPie VERSION 0.0.1)
 # set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_subdirectory(src/JUCE)                    # If you've put JUCE in a subdirectory called JUCE
+add_subdirectory(src/JUCE)                      # If you've put JUCE in a subdirectory called JUCE
 
 juce_add_plugin(MudPie
 
@@ -13,8 +13,8 @@ juce_add_plugin(MudPie
     FORMATS AU VST3 Standalone                  # The formats to build. Other valid formats are: AAX Unity VST AU AUv3
     PRODUCT_NAME "MudPie"                       # The name of the final executable, which can differ from the target name
     NEEDS_WEB_BROWSER FALSE                     # Set to TRUE if you need to use webviews
-    NEEDS_CURL FALSE
-)                           # Set to TRUE if you need to use curl
+    NEEDS_CURL FALSE                            # Set to TRUE if you need to use curl
+)
 
 juce_generate_juce_header(MudPie)
 

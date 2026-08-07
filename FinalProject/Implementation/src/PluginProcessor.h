@@ -1,6 +1,7 @@
 #pragma once
-#include <juce_audio_processors/juce_audio_processors.h>
-#include <juce_dsp/juce_dsp.h>
+// #include <juce_audio_processors/juce_audio_processors.h>
+// #include <juce_dsp/juce_dsp.h>
+#include <JuceHeader.h>
 
 #include "OttDelayChain.h"
 
@@ -47,9 +48,9 @@ public:
     //==============================================================================
     // Parameters
     // OTT
-    float ottDepth = 0.5f;      // 0 = bypassed, 1 = full up+down compression
-    float ottTime = 0.3f;       // 0 = fast envelope, 1 = slow envelope (for both attack/release)
-    float ottUpward = 0.0f;     // 0 = no upward compression, 1 = strong
+    float ottDepth = 1.0f;      // 0 = bypassed, 1 = full up+down compression
+    float ottTime = 1.0f;       // 0 = fast envelope, 1 = slow envelope (for both attack/release)
+    float ottUpward = 0.5f;     // 0 = no upward compression, 1 = strong
     float ottDownward = 0.5f;   // 0 = no downward compression, 1 = strong
     float lowGainDb = 0.0f;     // dB
     float midGainDb = 0.0f;     // dB
@@ -59,29 +60,24 @@ public:
 
     // Delay
     float delayTimeMs = 350.0f;     // ms; clamped in setDelayTime()
-    float delayFeedback = 0.35f;    // 0-1; clamped in setFeedback()
-    float delayMix = 0.3f;          // 0-1; clamped in setMix()
+    float delayFeedback = 0.5f;     // 0-1; clamped in setFeedback()
+    float delayMix = 0.5f;          // 0-1; clamped in setMix()
 
     // Limiter
     float limiterThresholdDb = -0.5f; // dB; ceiling
     float limiterReleaseMs = 50.0f;   // ms; release of the limiter's gain reduction
 
     // OttDelayChain
-    int numOttDelayChain = 1;
+    int numOttDelayChains = 5;
     static constexpr int maxOttDelayChains = 10;
     
 private:
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessor)
  
-    //==============================================================================
-    // Adding Gain Processor
-    juce::dsp::Gain<float> inputGainProcessor, outputGainProcessor;
-
     // Adding Limiter
     juce::dsp::Limiter<float> limiter;
 
-    //==============================================================================
     // Adding OttDelayChain
     std::array<OttDelayChain, (size_t) maxOttDelayChains> chains;
 

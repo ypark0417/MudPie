@@ -1,19 +1,19 @@
 Aug 4-6:
 - [x] Add the limiter at the end of the processing chain
-- [ ] Link the OTT and delay into OttDelayChain
-- [ ] Implement the user-configurable number of OTT -> Delay chains
-- [ ] Complete and organize code comments
-- [ ] Document tests and AI Conversation Log
-- [ ] Add GUI parameter sliders
-- [ ] Verify parameter updates during real-time playback
+- [x] Link the OTT and delay into OttDelayChain
+- [x] Implement the user-configurable number of OTT -> Delay chain
+- [x] Limit the maximum chain count
+- [x] Connect all DSP components
 
 Aug 7-9:
-- [ ] Limit the maximum chain count
-- [ ] Connect all DSP components
+- [ ] Add GUI parameter sliders
+- [ ] Verify parameter updates during real-time playback
 - [ ] Test sequential processing with multiple effect chains
 - [ ] Test parameter ranges
 - [ ] Avoid audio dropouts and unstable output
 - [ ] Optimize CPU usage
+- [ ] Complete and organize code comments
+- [ ] Document tests and AI Conversation Log
 
 Aug 10-11:
 - [ ] Presentation prep
@@ -24,38 +24,36 @@ Note:
 - AudioPluginHost for CPU measurement
 
 
-### Part B: User Manual (README.md) Requirements 
+# User Manual
 
 Create a comprehensive user manual that assumes no prior knowledge of your project:
 
-#### Required Sections:
-
-**1. Overview**
+## Overview**
 - Project name and tagline
 - One-paragraph description for a general audience
 - Key features list (bullet points)
 - Audio processing capabilities
 
-**2. Installation**
+## Installation**
 - System requirements (OS, dependencies)
 - Build instructions (step-by-step)
 - Pre-built binary location (if provided)
 - Troubleshooting common build issues
 
-**3. Usage Guide**
+## Usage Guide**
 - Quick start (minimal steps to hear audio)
 - Parameter descriptions (ranges, units, perceptual effects)
 - Input/output specifications (formats, sample rates)
 - GUI navigation (if applicable) with screenshots
 - Keyboard shortcuts/MIDI mappings
 
-**4. Examples**
+## Examples**
 - Basic use case walkthrough
 - Advanced features demonstration
 - Link to audio demos in `audio/demos/`
 - Preset descriptions (if applicable)
 
-**5. Known Limitations**
+## Known Limitations**
 - Current bugs or quirks
 - Performance constraints
 - Platform-specific issues

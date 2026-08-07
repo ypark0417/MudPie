@@ -17,6 +17,7 @@
 
 class OttDelayChain {
 private:
+    juce::dsp::Gain<float> inputGainProcessor, outputGainProcessor;
     OttCompressor ottCompressor;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine;
 
@@ -50,6 +51,10 @@ public:
         delayLine.reset();
     }
 
+    // Gain setters
+    void setInputGainDb(float gainDb) { inputGainProcessor.setGainDecibels(gainDb); }
+    void setOutputGainDb(float gainDb) { outputGainProcessor.setGainDecibels(gainDb); }
+
     // OTT Pass-through Setters
     void setDepthAmount(float depth) { ottCompressor.setDepthAmount(depth); }
     void setTimeAmount(float timeAmount) { ottCompressor.setTimeAmount(timeAmount); }
@@ -67,7 +72,7 @@ public:
         delayLine.setDelay((float)(delayTime * 0.001 * currentSampleRate));
     }
     void setFeedback(float newFeedback) {
-        feedback = juce::jlimit(0.0f, 1.0f, newFeedback);
+        feedback = juce::jlimit(0.0f, 0.9f, newFeedback);
     }
     void setMix(float newMix) {
         mix = juce::jlimit(0.0f, 1.0f, newMix);
@@ -78,7 +83,9 @@ public:
     template <typename ProcessContext>
     void process(const ProcessContext& context) {
         // Process OTT Compressor
+        inputGainProcessor.process(context);
         ottCompressor.process(context);
+        outputGainProcessor.process(context);
 
         auto& block = context.getOutputBlock();
         auto numChannels = block.getNumChannels();
