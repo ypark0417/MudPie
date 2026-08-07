@@ -21,11 +21,17 @@ private:
     OttCompressor ottCompressor;
     juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine;
 
-    static constexpr double maxDelayTimeSeconds = 4.0;
-
     double currentSampleRate = 48000.0;
 
-    // Default Delay Parameters
+    static constexpr double maxDelayTimeSeconds = 4.0;
+    static constexpr double delaySmoothingSeconds = 0.02;   // 20ms glide
+
+    // Delay smoothed values
+    juce::SmoothedValue<float> delayTimeSmoothed;
+    juce::SmoothedValue<float> feedbackSmoothed;
+    juce::SmoothedValue<float> mixSmoothed;
+
+    // Delay Default Parameters
     float delayTime = 350.0f;   // ms
     float feedback = 0.35f;     // 0-1
     float mix = 0.3f;           // 0-1
@@ -42,13 +48,29 @@ public:
         delayLine.prepare(spec);
         delayLine.reset();
 
-        // Set delay parameters
-        setDelayTime(delayTime);   // re-applies the current delayTime in samples
+        // Set Initial delayTime
+        // Start delay smoother at the current delay time without ramping
+        delayTimeSmoothed.reset(spec.sampleRate, delaySmoothingSeconds);
+        delayTimeSmoothed.setCurrentAndTargetValue((float)(delayTime * 0.001 * currentSampleRate));
+        delayLine.setDelay(delayTimeSmoothed.getCurrentValue());
+ 
+        // Set the initial feedback value
+        feedbackSmoothed.reset(spec.sampleRate, delaySmoothingSeconds);
+        feedbackSmoothed.setCurrentAndTargetValue(feedback);
+
+        // Set the initial mix value
+        mixSmoothed.reset(spec.sampleRate, delaySmoothingSeconds);
+        mixSmoothed.setCurrentAndTargetValue(mix);
     }
 
     void reset() {
         ottCompressor.reset();
         delayLine.reset();
+
+        // Stop delay smoothing and make the current value equal to the target value
+        delayTimeSmoothed.setCurrentAndTargetValue(delayTimeSmoothed.getTargetValue());
+        feedbackSmoothed.setCurrentAndTargetValue(feedbackSmoothed.getTargetValue());
+        mixSmoothed.setCurrentAndTargetValue(mixSmoothed.getTargetValue());
     }
 
     // Gain setters
@@ -68,14 +90,18 @@ public:
         float maxDelayMs = (float)(maxDelayTimeSeconds * 1000.0);
         // Set clamping range
         delayTime = juce::jlimit(0.0f, maxDelayMs, newDelayTime);
-        // Convert delayTime to samples
-        delayLine.setDelay((float)(delayTime * 0.001 * currentSampleRate));
+        // Set the new target in samples so the smoother moves toward it gradually
+        delayTimeSmoothed.setTargetValue((float)(delayTime * 0.001 * currentSampleRate));
     }
     void setFeedback(float newFeedback) {
         feedback = juce::jlimit(0.0f, 0.9f, newFeedback);
+        // Set the new target so the smoother moves toward it gradually
+        feedbackSmoothed.setTargetValue(feedback);
     }
     void setMix(float newMix) {
         mix = juce::jlimit(0.0f, 1.0f, newMix);
+        // Set the new target so the smoother moves toward it gradually
+        mixSmoothed.setTargetValue(mix);
     }
 
     // Process OTT -> Delay
@@ -92,20 +118,29 @@ public:
         auto numSamples  = block.getNumSamples();
     
         // Process Delay
-        for (int channel = 0; channel < (int)numChannels; ++channel) {
-            auto* channelData = block.getChannelPointer((size_t)channel);
-    
-            for (int sample = 0; sample < (int)numSamples; ++sample) {
+        for (int sample = 0; sample < (int)numSamples; ++sample) {
+            // Get the next smoothed delay time
+            delayLine.setDelay(delayTimeSmoothed.getNextValue());
+
+            // Get the next smoothed feedback amount
+            float currentFeedback = feedbackSmoothed.getNextValue();
+
+            // Get the next smoothed mix amount
+            float currentMix = mixSmoothed.getNextValue();
+ 
+            for (int channel = 0; channel < (int)numChannels; ++channel) {
+                auto* channelData = block.getChannelPointer((size_t)channel);
+
                 auto dryInput = channelData[sample];
     
                 // Read the sample sitting in the DelayLine private buffer from a set amount of samples ago
                 auto delayedSample = delayLine.popSample(channel);
     
                 // Write dry + echos into the same DelayLine buffer
-                delayLine.pushSample(channel, dryInput + delayedSample * feedback);
+                delayLine.pushSample(channel, dryInput + delayedSample * currentFeedback);
 
                 // Blend dry and wet signal by mix amount and write the sample value into the output buffer
-                channelData[sample] = dryInput * (1.0f - mix) + delayedSample * mix;
+                channelData[sample] = dryInput * (1.0f - currentMix) + delayedSample * currentMix;
             }
         }
     }

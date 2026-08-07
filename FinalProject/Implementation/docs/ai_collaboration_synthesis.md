@@ -53,7 +53,7 @@ There were one error message and one warning in total:
 The warning here is obvious because the function was defined without first declaring it, and it is unrelated to `const` or `constexpr`. The error shows `constexpr` variable `b` fails to compile because `runtimeValue` isn't known until runtime. There is no error message about `const` variable `a`. This indicates that it compiles fine since `const` does not need to know the value at compile time.
 
 
-### Case 2: Reducing Output Artifacts
+### Case 2: DelayLine Parameter Smoothing
 #### Concept
 I wanted to understand why the output of my plugin produced such harsh artifacts (`test_9_piano_mudpie_delayTimeAutomation1.wav`).
 
@@ -73,13 +73,30 @@ void setDelayTime(float newDelayTime)  {
 - `delayLine.setDelay()` immediately moves the read position to a new point in the circular buffer. It does not smoothly transition from the old position to the new one. This means the next sample can suddenly come from a completely different part of the audio, creating a sudden change in the waveform. This discontinuity can produce an audible click.
 
 #### Implementation Result
-
-
+Added smoothing:
+```cpp
+class OttDelayChain {
+private:
+    ...
+    static constexpr double delaySmoothingSeconds = 0.02;   // 20ms glide
+    juce::SmoothedValue<float> delayTimeSmoothed;
+    ...
+public:
+    ...
+    void setDelayTime(float newDelayTime)  {
+        float maxDelayMs = (float)(maxDelayTimeSeconds * 1000.0);
+        delayTime = juce::jlimit(0.0f, maxDelayMs, newDelayTime);
+        // Set the new target in samples so the smoother moves toward it gradually
+        delayTimeSmoothed.setTargetValue((float)(delayTime * 0.001 * currentSampleRate));
+    }
+    ...
+};
+```
 
 #### Verification Method 
-In the JUCE documentation, under "juce::dsp::DelayLine< SampleType, InterpolationType > Class Template Reference", it explicitly mentions: 
-"Note: If you intend to change the delay in real time, you may want to smooth changes to the delay systematically using either a ramp or a low-pass filter."
+In the JUCE documentation, under "juce::dsp::DelayLine< SampleType, InterpolationType > Class Template Reference", it explicitly mentions: "If you intend to change the delay in real time, you may want to smooth changes to the delay systematically using either a ramp or a low-pass filter."
 
+I have conducted a test (Test 10) with delay time smoothing implemented, and the output (`test_10_piano_mudpie_delayTimeAutomation_smoothed.wav`) was much cleaner without the artifacts.
 
 
 ### Case 3: 

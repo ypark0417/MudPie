@@ -70,7 +70,7 @@ float limiterReleaseMs = 50.0f;   // ms; release of the limiter's gain reduction
 int numOttDelayChains = 2;
 static constexpr int maxOttDelayChains = 10;
 ```
-**Test Audio Results:** `test_7_piano_mudpie_2chains.wav` The output audio had an exaggerated sound, in which the quiet details of the input were brought up dramatically with longer delay tail. The highest peak did not exceed 0 dB.This confirmed that the OttDelayChain implementation worked.
+**Test Audio Results:** `test_7_piano_mudpie_2chains.wav` The output audio had an exaggerated sound, in which the quiet details of the input were brought up dramatically with longer delay tail. The highest peak did not exceed 0 dB. This confirmed that the OttDelayChain implementation worked.
 
 ### Test 8
 **Test Executed:** This was a test with the same parameter setting as "Test 7", only with `float delayFeedback = 1.0f`. I wanted to see what happens.   
@@ -105,7 +105,11 @@ int numOttDelayChains = 3;
 static constexpr int maxOttDelayChains = 10;
 ```
 
-**Test Audio Results:** `test_9_piano_mudpie_delayTimeAutomation1.wav` The mechanism itself seemed to work: the sound produced unique timbre and rhythm as I turned the `delayTimeSlider`. However, it had harsh zipper noises and what sounded like clipping artifacts, even though the audio was not techniquely clipping. The output should not have these harsh noises and sound smoother.
+**Test Audio Results:** `test_9_piano_mudpie_delayTimeAutomation.wav` The mechanism itself seemed to work: the sound produced unique timbre and rhythm as I turned the `delayTimeSlider`. However, it had harsh zipper noises and what sounded like clipping artifacts, even though the audio was not techniquely clipping. The output should not have these harsh noises and sound smoother.
+
+### Test 10
+**Test Executed:** This was a test with the entire chain, with delay parameter smoothing implemented. Starting with the same default parameters from "Test 9", I adjusted `delayTimeSlider` during real-time playback.   
+**Test Audio Results:** `test_10_piano_mudpie_delayTimeAutomation_smoothed.wav` Now there are no audible artifacts, much cleaner and pleasant to listen to.
 
 
 ## Code Walkthrough
