@@ -24,7 +24,7 @@ private:
     double currentSampleRate = 48000.0;
 
     static constexpr double maxDelayTimeSeconds = 4.0;
-    static constexpr double delaySmoothingSeconds = 0.02;   // 20ms glide
+    static constexpr double delaySmoothingSeconds = 0.02;   // 20 ms glide
 
     // Delay smoothed values
     juce::SmoothedValue<float> delayTimeSmoothed;
@@ -40,6 +40,12 @@ public:
     void prepare(const juce::dsp::ProcessSpec& spec) {
         currentSampleRate = spec.sampleRate;
 
+        // Prepare Gain
+        inputGainProcessor.prepare(spec);
+        outputGainProcessor.prepare(spec);
+        inputGainProcessor.setRampDurationSeconds(0.02);
+        outputGainProcessor.setRampDurationSeconds(0.02);
+        
         // Prepare OTT compressor
         ottCompressor.prepare(spec);
 
@@ -53,7 +59,7 @@ public:
         delayTimeSmoothed.reset(spec.sampleRate, delaySmoothingSeconds);
         delayTimeSmoothed.setCurrentAndTargetValue((float)(delayTime * 0.001 * currentSampleRate));
         delayLine.setDelay(delayTimeSmoothed.getCurrentValue());
- 
+
         // Set the initial feedback value
         feedbackSmoothed.reset(spec.sampleRate, delaySmoothingSeconds);
         feedbackSmoothed.setCurrentAndTargetValue(feedback);

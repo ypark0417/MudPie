@@ -46,7 +46,7 @@ bool AudioPluginAudioProcessor::isMidiEffect() const {
 
 double AudioPluginAudioProcessor::getTailLengthSeconds() const {
     // The delay's feedback loop means audio keeps ringing out after the input stops. Give it a few seconds so hosts don't cut it off right away.
-    return 5.0;
+    return 4.0;
 }
 
 int AudioPluginAudioProcessor::getNumPrograms() {
@@ -151,7 +151,7 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
                                               juce::MidiBuffer& midiMessages) {
     juce::ignoreUnused(midiMessages);
     juce::ScopedNoDenormals noDenormals;
-
+    
     auto totalNumInputChannels = getTotalNumInputChannels();
     auto totalNumOutputChannels = getTotalNumOutputChannels();
 
@@ -160,11 +160,12 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         buffer.clear (i, 0, buffer.getNumSamples());
     }
 
-    //==============================================================================
+    //==========================================================================
     // Pull the latest slider-set values
 
     // OttDelayChain
-    // This just decides how many of its slots participate this block; `chains` is a fixed-size array prepared once in prepareToPlay()
+    // This just decides how many of its slots participate this block;
+    // `chains` is a fixed-size array prepared once in prepareToPlay()
     int numActiveChains = getNumActiveChains();
     for (int i = 0; i < numActiveChains; ++i) {
         applyChainParams(chains[(size_t)i]);
@@ -174,7 +175,7 @@ void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     limiter.setThreshold(limiterThresholdDb);
     limiter.setRelease(limiterReleaseMs);
     
-    //==============================================================================
+    //==========================================================================
     // Process
 
     juce::dsp::AudioBlock<float> block(buffer);

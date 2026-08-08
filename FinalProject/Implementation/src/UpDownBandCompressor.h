@@ -34,15 +34,23 @@ private:
     juce::dsp::BallisticsFilter<float> ballistics;
  
     // Internal defaults
-    float threshold = -24.0f;   // dB
-    float downRatio = 6.0f;     // literal ratio units
-    float upRatio = 3.0f;       // literal ratio units
-    float depthAmount = 0.5f;   // mix percentage
+    float threshold = -24.0f;   // dB; this does not need smoothing because it is fixed
+    // Smoothed values
+    juce::SmoothedValue<float> upRatioSmoothed { 3.0f };    // literal ratio unit
+    juce::SmoothedValue<float> downRatioSmoothed { 6.0f };  // literal ratio unit
+    juce::SmoothedValue<float> depthSmoothed { 0.5f };      // mix percentage
+
+    static constexpr double ottSmoothingSeconds = 0.02;     // 20 ms glide
 
 public:
     void prepare(const juce::dsp::ProcessSpec& spec) {
         ballistics.prepare(spec);
         ballistics.setLevelCalculationType(juce::dsp::BallisticsFilter<float>::LevelCalculationType::peak);
+
+        depthSmoothed.reset(spec.sampleRate, ottSmoothingSeconds);
+        downRatioSmoothed.reset(spec.sampleRate, ottSmoothingSeconds);
+        upRatioSmoothed.reset(spec.sampleRate, ottSmoothingSeconds);
+
         reset();
     }
 
@@ -60,18 +68,19 @@ public:
     // depth: 0 = bypassed, 1 = full up+down compression.
     void setDepthAmount(float depth) {
         // Verification: clamp to 0-1 macro range
-        depthAmount = juce::jlimit(0.0f, 1.0f, depth);
+        depthSmoothed = juce::jlimit(0.0f, 1.0f, depth);
+    }
+
+    // upRatio: 1 = minimum
+    void setUpwardRatio(float ratio) {
+        // Verification: ratio ≥ 1
+        upRatioSmoothed = juce::jmax(1.0f, ratio);
     }
 
     // downRatio: 1 = minimum
     void setDownwardRatio(float ratio) {
         // Verification: ratio ≥ 1
-        downRatio = juce::jmax(1.0f, ratio); }
-
-    // upRatio: 1 = minimum
-    void setUpwardRatio(float ratio) {
-        // Verification: ratio ≥ 1
-        upRatio = juce::jmax(1.0f, ratio);
+        downRatioSmoothed = juce::jmax(1.0f, ratio);
     }
 
     // process(): runs the up/down compression formula on every sample of the given audio block
@@ -90,34 +99,38 @@ public:
         }
 
         // Core loop
-        for (size_t channel = 0; channel < numChannels; ++channel) {
-            const auto* in = inputBlock.getChannelPointer(channel);
-            auto* out = outputBlock.getChannelPointer(channel);
- 
-            for (size_t sample = 0; sample < numSamples; ++sample) {
+        for (size_t sample = 0; sample < numSamples; ++sample) {
+            float currentDepth = depthSmoothed.getNextValue();
+            float currentDownRatio = downRatioSmoothed.getNextValue();
+            float currentUpRatio = upRatioSmoothed.getNextValue();
+
+            for (size_t channel = 0; channel < numChannels; ++channel) {
+                const auto* in = inputBlock.getChannelPointer(channel);
+                auto* out = outputBlock.getChannelPointer(channel);
+
                 float inputSample = in[sample];
- 
+
                 // Detect linear envelope level
                 // BallisticsFilter does the rectify + attack/release smoothing
                 float envelopeLinear = ballistics.processSample((int)channel, inputSample);
 
                 // Convert envelope level to dB
-                float envelopeDb = juce::Decibels::gainToDecibels (envelopeLinear, -100.0f);
+                float envelopeDb = juce::Decibels::gainToDecibels(envelopeLinear, -100.0f);
 
                 // Compute up/down gain compared to threshold
                 float gainDb;
                 if (envelopeDb > threshold) {
                     // downward: pull loud content back toward the threshold
-                    gainDb = (threshold - envelopeDb) * (1.0f - 1.0f / downRatio);
+                    gainDb = (threshold - envelopeDb) * (1.0f - 1.0f / currentDownRatio);
                 }
                 else {
                     // upward: pull quiet content up toward the threshold
-                    gainDb = (threshold - envelopeDb) * (1.0f - 1.0f / upRatio);
+                    gainDb = (threshold - envelopeDb) * (1.0f - 1.0f / currentUpRatio);
                 }
-                
+
                 // Scale gain value by depth
-                gainDb *= depthAmount;
- 
+                gainDb *= currentDepth;
+
                 // Apply gain
                 out[sample] = inputSample * juce::Decibels::decibelsToGain(gainDb);
             }

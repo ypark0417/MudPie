@@ -99,12 +99,57 @@ In the JUCE documentation, under "juce::dsp::DelayLine< SampleType, Interpolatio
 I have conducted a test (Test 10) with delay time smoothing implemented, and the output (`test_10_piano_mudpie_delayTimeAutomation_smoothed.wav`) was much cleaner without the artifacts.
 
 
-### Case 3: 
-#### Concept 
+### Exchange 3: Relationship of GUI & Audio Thread
+#### Concept
+I wanted to gain a more precise understanding of the relationship between the GUI thread and audio thread.
+
 #### Initial Misunderstanding 
+I initially thought the slider value flowed from the GUI thread to the audio thread as one continuous sequence as below:
+1. [GUI] Sliders and Listner are initialized with processor's default values
+2. [GUI] User drags a GUI knob
+3. [GUI] Listener writes the slider value to the processor's public member variable
+4. [Audio] The value is clamped through setters or is passed through
+5. [Audio] The clamped value gets pushed to the DSP object 
+6. [Audio] The DSP object processes the audio block
+
 #### AI Clarification
+The sequential processing is true within each thread, but they are two independent loops running concurrently on separate threads, at their own unrelated rates:
+- The GUI thread only runs steps 1–3 when the user actually moves a knob. (Irregular)
+- The audio thread runs steps 4–6 continuously, driven entirely by the host calling `processBlock()` every buffer. (Regular)
+
 #### Implementation Result
-#### Verification Method 
+The code stayed the same, but I gained a more precise understanding of how the two threads run concurrently and communicate with each other.
+
+#### Verification Method
+I set up a debug logging statment at the top of the `processBlock()` and another at the top of the `sliderValueChanged()`, as shown below:
+```cpp
+void AudioPluginAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
+                                              juce::MidiBuffer& midiMessages) {
+    juce::ignoreUnused(midiMessages);
+    juce::ScopedNoDenormals noDenormals;
+
+    DBG("Audio thread: " << juce::String((juce::pointer_sized_int) juce::Thread::getCurrentThreadId()));
+    ...
+}
+```
+```cpp
+void AudioPluginAudioProcessorEditor::sliderValueChanged (juce::Slider *slider) {
+    juce::ignoreUnused(slider);
+
+    DBG("GUI thread: " << juce::String((juce::pointer_sized_int) juce::Thread::getCurrentThreadId()));
+    ...
+}
+```
+Then I ran the debugger with CMake: Debug, and dragged the `delayTimeSlider`. The debug console showed:
+```console
+766 Audio thread: 123145317703680
+10 GUI thread: 140704588484992
+2 Audio thread: 123145317703680
+325 Audio thread: 123145317703680
+GUI thread: 140704588484992
+...
+```
+The "Audio thread" and "GUI thread" lines print two different thread ID numbers (123145317703680 vs 140704588484992), confirming they run on two distinct threads. The Audio thread line repeats continuously throughout playback (766 times before any interaction), while the GUI thread is only fired when dragging the slider.
 
 ---
 

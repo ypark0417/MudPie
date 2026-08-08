@@ -10,7 +10,7 @@ Aug 7-9:
 - [x] Add all GUI parameter sliders
 - [x] Verify parameter updates during real-time playback
 - [x] Test sequential processing with multiple effect chains
-- [ ] Add all parameter smoothing
+- [x] Add all parameter smoothing
 - [ ] Test parameter ranges
 - [ ] Avoid audio dropouts and unstable output
 
@@ -81,6 +81,9 @@ On/Off
 UI
 - when the knobs are double clicked, I want the parameters to snap back to default values
 - make it loot pretty
+
+No smoothing for chain count
+- Has clicks when changing
 
 
 ---
