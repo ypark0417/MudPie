@@ -8,11 +8,15 @@ Create technical documentation for developers:
 - Class hierarchy with UML or pseudocode
 - Design patterns employed (observer, factory, etc.)
 
+---
+
 ## DSP Implementation
 - Core algorithms with mathematical notation
 - Block diagrams of signal flow
 - Optimization techniques used
 - Latency and buffer management strategies
+
+---
 
 ## Key Technical Decisions
 
@@ -25,11 +29,21 @@ Create technical documentation for developers:
 
 Include at least 5 significant decisions.
 
+---
+
 ## Performance Analysis
 - CPU usage at various buffer sizes
 - Memory footprint
 - Optimization attempts and results
 - Profiling data (if available)
+
+### CPU Usage
+### Memory footprint
+### Optimization
+- 
+### Profiling data
+
+---
 
 ## Testing Strategy
 - Unit tests implemented
@@ -109,11 +123,28 @@ static constexpr int maxOttDelayChains = 10;
 
 ### Test 10
 **Test Executed:** This was a test with the entire chain, with delay parameter smoothing implemented. Starting with the same default parameters from "Test 9", I adjusted `delayTimeSlider` during real-time playback.   
-**Test Audio Results:** `test_10_piano_mudpie_delayTimeAutomation_smoothed.wav` Now there are no audible artifacts, much cleaner and pleasant to listen to.
+**Test Audio Results:** `test_10_piano_mudpie_delayTimeAutomation_smoothed.wav` Now there are no audible artifacts, and it is much cleaner and pleasant to listen to.
 
+### Test 11
+**Test Executed:** This was a test with the entire chain, checking if all the parameter ranges were valid.
+**Test Audio Results:** 
+
+---
 
 ## Code Walkthrough
 Select 2-3 critical code sections and explain:
+- Why this approach was chosen
+- How it handles edge cases
+- Performance considerations
+- Potential improvements
+
+### Section 1: `std::array` for OttDelayChain
+- Why this approach was chosen
+- How it handles edge cases
+- Performance considerations
+- Potential improvements
+
+### Section 2: Maximum Delay Time
 - Why this approach was chosen
 - How it handles edge cases
 - Performance considerations

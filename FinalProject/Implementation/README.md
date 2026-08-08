@@ -10,6 +10,7 @@ Aug 7-9:
 - [x] Add GUI parameter sliders
 - [x] Verify parameter updates during real-time playback
 - [x] Test sequential processing with multiple effect chains
+- [ ] Add parameter smoothing
 - [ ] Test parameter ranges
 - [ ] Avoid audio dropouts and unstable output
 
@@ -37,11 +38,15 @@ Create a comprehensive user manual that assumes no prior knowledge of your proje
 - Key features list (bullet points)
 - Audio processing capabilities
 
+---
+
 ## Installation**
 - System requirements (OS, dependencies)
 - Build instructions (step-by-step)
 - Pre-built binary location (if provided)
 - Troubleshooting common build issues
+
+---
 
 ## Usage Guide**
 - Quick start (minimal steps to hear audio)
@@ -50,11 +55,15 @@ Create a comprehensive user manual that assumes no prior knowledge of your proje
 - GUI navigation (if applicable) with screenshots
 - Keyboard shortcuts/MIDI mappings
 
+---
+
 ## Examples**
 - Basic use case walkthrough
 - Advanced features demonstration
 - Link to audio demos in `audio/demos/`
 - Preset descriptions (if applicable)
+
+---
 
 ## Known Limitations**
 - Current bugs or quirks
@@ -66,9 +75,15 @@ juce::dsp::Limiter:
 - It's a fixed-ratio limiter with a very fast attack, so setThreshold is really your ceiling and setRelease is your only shaping control.
 - It doesn't add lookahead, so it's a "brickwall-ish" limiter, not a true lookahead brickwall. The limiter detects the signal level, then applies gain reduction based on that detection: due to is tiny reaction time, may get occasional transient overshoot on very fast attacks.
 
-- Cannot turn on/off ott/delay separately to audition each
+On/Off
+- When the plugin is turned off, then turned on again, the feedback is still going. You need to wait unit the feedback ends. I want to make it so that when you turn the plugin off then turn it on again, the feedback is stopped so that you can start fresh.
+
+UI
+- when the knobs are double clicked, I want the parameters to snap back to default values
+- make it loot pretty
 
 
+---
 ---
 
 

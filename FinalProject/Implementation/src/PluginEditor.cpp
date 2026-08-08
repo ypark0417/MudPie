@@ -13,6 +13,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     //==============================================================================
     // Ott Compressor
 
+    // Depth Label
+    ottDepthLabel.setText ("Depth", juce::dontSendNotification);
+    ottDepthLabel.setJustificationType (juce::Justification::centred);
+    ottDepthLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    ottDepthLabel.setBounds (20, 8, 50, 18);
+    addAndMakeVisible (&ottDepthLabel);
     // Depth Slider
     ottDepthSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     ottDepthSlider.setRange (0.0, 1.0, 0.01);
@@ -24,6 +30,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottDepthSlider.addListener (this);
     addAndMakeVisible (&ottDepthSlider);
 
+    // Time Label
+    ottTimeLabel.setText ("Time", juce::dontSendNotification);
+    ottTimeLabel.setJustificationType (juce::Justification::centred);
+    ottTimeLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    ottTimeLabel.setBounds (80, 8, 50, 18);
+    addAndMakeVisible (&ottTimeLabel);
     // Time Slider
     ottTimeSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     ottTimeSlider.setRange (0.0, 1.0, 0.01);
@@ -35,6 +47,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottTimeSlider.addListener (this);
     addAndMakeVisible (&ottTimeSlider);
 
+    // Upward Label
+    ottUpwardLabel.setText ("Upward", juce::dontSendNotification);
+    ottUpwardLabel.setJustificationType (juce::Justification::centred);
+    ottUpwardLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    ottUpwardLabel.setBounds (140, 8, 50, 18);
+    addAndMakeVisible (&ottUpwardLabel);
     // Upward Slider
     ottUpwardSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     ottUpwardSlider.setRange (0.0, 1.0, 0.01);
@@ -46,6 +64,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottUpwardSlider.addListener (this);
     addAndMakeVisible (&ottUpwardSlider);
 
+    // Downward Label
+    ottDownwardLabel.setText ("Downward", juce::dontSendNotification);
+    ottDownwardLabel.setJustificationType (juce::Justification::centred);
+    ottDownwardLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    ottDownwardLabel.setBounds (200, 8, 50, 18);
+    addAndMakeVisible (&ottDownwardLabel);
     // Downward Slider
     ottDownwardSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     ottDownwardSlider.setRange (0.0, 1.0, 0.01);
@@ -57,6 +81,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottDownwardSlider.addListener (this);
     addAndMakeVisible (&ottDownwardSlider);
 
+    // Low Gain Label
+    ottLowGainLabel.setText ("Low Gain", juce::dontSendNotification);
+    ottLowGainLabel.setJustificationType (juce::Justification::centred);
+    ottLowGainLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    ottLowGainLabel.setBounds (260, 8, 50, 18);
+    addAndMakeVisible (&ottLowGainLabel);
     // Low Gain Slider
     ottLowGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     ottLowGainSlider.setRange (-24.0, 24.0, 0.1);
@@ -68,6 +98,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottLowGainSlider.addListener (this);
     addAndMakeVisible (&ottLowGainSlider);
 
+    // Mid Gain Label
+    ottMidGainLabel.setText ("Mid Gain", juce::dontSendNotification);
+    ottMidGainLabel.setJustificationType (juce::Justification::centred);
+    ottMidGainLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    ottMidGainLabel.setBounds (320, 8, 50, 18);
+    addAndMakeVisible (&ottMidGainLabel);
     // Mid Gain Slider
     ottMidGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     ottMidGainSlider.setRange (-24.0, 24.0, 0.1);
@@ -79,6 +115,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottMidGainSlider.addListener (this);
     addAndMakeVisible (&ottMidGainSlider);
 
+    // High Gain Label
+    ottHighGainLabel.setText ("High Gain", juce::dontSendNotification);
+    ottHighGainLabel.setJustificationType (juce::Justification::centred);
+    ottHighGainLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    ottHighGainLabel.setBounds (380, 8, 50, 18);
+    addAndMakeVisible (&ottHighGainLabel);
     // High Gain Slider
     ottHighGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     ottHighGainSlider.setRange (-24.0, 24.0, 0.1);
@@ -90,6 +132,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottHighGainSlider.addListener (this);
     addAndMakeVisible (&ottHighGainSlider);
 
+    // Input Gain Label
+    ottInGainLabel.setText ("In", juce::dontSendNotification);
+    ottInGainLabel.setJustificationType (juce::Justification::centred);
+    ottInGainLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    ottInGainLabel.setBounds (440, 8, 50, 18);
+    addAndMakeVisible (&ottInGainLabel);
     // Input Gain Slider
     ottInGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     ottInGainSlider.setRange (-24.0, 24.0, 0.1);
@@ -101,6 +149,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottInGainSlider.addListener (this);
     addAndMakeVisible (&ottInGainSlider);
 
+    // Output Gain Label
+    ottOutGainLabel.setText ("Out", juce::dontSendNotification);
+    ottOutGainLabel.setJustificationType (juce::Justification::centred);
+    ottOutGainLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    ottOutGainLabel.setBounds (500, 8, 50, 18);
+    addAndMakeVisible (&ottOutGainLabel);
     // Output Gain Slider
     ottOutGainSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     ottOutGainSlider.setRange (-24.0, 24.0, 0.1);
@@ -115,6 +169,12 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     //==============================================================================
     // Feedback Delay (second row)
 
+    // Delay Time Label
+    delayTimeLabel.setText ("Delay Time", juce::dontSendNotification);
+    delayTimeLabel.setJustificationType (juce::Justification::centred);
+    delayTimeLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    delayTimeLabel.setBounds (20, 98, 50, 18);
+    addAndMakeVisible (&delayTimeLabel);
     // Delay Time Slider
     delayTimeSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     delayTimeSlider.setRange (0.0, 4000.0, 1.0);
@@ -126,7 +186,13 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     delayTimeSlider.addListener (this);
     addAndMakeVisible (&delayTimeSlider);
  
-    // Delay Feedback Slider
+    // Feedback Label
+    delayFeedbackLabel.setText ("Feedback", juce::dontSendNotification);
+    delayFeedbackLabel.setJustificationType (juce::Justification::centred);
+    delayFeedbackLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    delayFeedbackLabel.setBounds (80, 98, 50, 18);
+    addAndMakeVisible (&delayFeedbackLabel);
+    // Feedback Slider
     delayFeedbackSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     delayFeedbackSlider.setRange (0.0, 0.9, 0.01);
     delayFeedbackSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
@@ -137,7 +203,13 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     delayFeedbackSlider.addListener (this);
     addAndMakeVisible (&delayFeedbackSlider);
  
-    // Delay Mix Slider
+    // Mix Label
+    delayMixLabel.setText ("Mix", juce::dontSendNotification);
+    delayMixLabel.setJustificationType (juce::Justification::centred);
+    delayMixLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    delayMixLabel.setBounds (140, 98, 50, 18);
+    addAndMakeVisible (&delayMixLabel);
+    // Mix Slider
     delayMixSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     delayMixSlider.setRange (0.0, 1.0, 0.01);
     delayMixSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
@@ -151,7 +223,13 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     //==============================================================================
     // OttDelayChain (third row)
 
-    // Chain Count (integer count)
+    // Chain Count Label
+    numOttDelayChainsLabel.setText ("Chain", juce::dontSendNotification);
+    numOttDelayChainsLabel.setJustificationType (juce::Justification::centred);
+    numOttDelayChainsLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    numOttDelayChainsLabel.setBounds (20, 188, 50, 18);
+    addAndMakeVisible (&numOttDelayChainsLabel);
+    // Chain Count Slider
     numOttDelayChainsSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
     numOttDelayChainsSlider.setRange (1.0, (double) AudioPluginAudioProcessor::maxOttDelayChains, 1.0);
     numOttDelayChainsSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);

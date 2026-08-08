@@ -19,29 +19,60 @@ private:
     // access the processor object that created it.
     AudioPluginAudioProcessor& processorRef;
 
+    //==============================================================================
     // OTT Parameters
+
     // Compression Macros
+    juce::Label ottDepthLabel;
     juce::Slider ottDepthSlider;
+
+    juce::Label ottTimeLabel;
     juce::Slider ottTimeSlider;
+
+    juce::Label ottUpwardLabel;
     juce::Slider ottUpwardSlider;
+
+    juce::Label ottDownwardLabel;
     juce::Slider ottDownwardSlider;
+
     // L/M/H Gain
+    juce::Label ottLowGainLabel;
     juce::Slider ottLowGainSlider;
+
+    juce::Label ottMidGainLabel;
     juce::Slider ottMidGainSlider;
+
+    juce::Label ottHighGainLabel;
     juce::Slider ottHighGainSlider;
+
     // In/Out Gain
+    juce::Label ottInGainLabel;
     juce::Slider ottInGainSlider;
+
+    juce::Label ottOutGainLabel;
     juce::Slider ottOutGainSlider;
 
+    //==============================================================================
     // Delay Parameters
+
+    juce::Label delayTimeLabel;
     juce::Slider delayTimeSlider;
+
+    juce::Label delayFeedbackLabel;
     juce::Slider delayFeedbackSlider;
+
+    juce::Label delayMixLabel;
     juce::Slider delayMixSlider;
 
+    //==============================================================================
     // OttDelayChain Count
+
+    juce::Label numOttDelayChainsLabel;
     juce::Slider numOttDelayChainsSlider;
 
+    //==============================================================================
     // Limiter Parameters
+
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessorEditor)
 };
