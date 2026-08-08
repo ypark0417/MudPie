@@ -8,7 +8,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     juce::ignoreUnused (processorRef);
     // Make sure that before the constructor has finished, you've set the
     // editor's size to whatever you need it to be.
-    setSize (600, 300);
+    setSize (600, 380);
 
     //==============================================================================
     // Ott Compressor
@@ -24,7 +24,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottDepthSlider.setRange (0.0, 1.0, 0.01);
     ottDepthSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     ottDepthSlider.setPopupDisplayEnabled (true, false, this);
-    ottDepthSlider.setTextValueSuffix (" Depth");
+    ottDepthSlider.setTextValueSuffix (" depth");
     ottDepthSlider.setValue (processorRef.ottDepth);
     ottDepthSlider.setBounds (20, 30, 50, 50);
     ottDepthSlider.addListener (this);
@@ -41,7 +41,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottTimeSlider.setRange (0.0, 1.0, 0.01);
     ottTimeSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     ottTimeSlider.setPopupDisplayEnabled (true, false, this);
-    ottTimeSlider.setTextValueSuffix (" Time");
+    ottTimeSlider.setTextValueSuffix (" time");
     ottTimeSlider.setValue (processorRef.ottTime);
     ottTimeSlider.setBounds (80, 30, 50, 50);
     ottTimeSlider.addListener (this);
@@ -58,7 +58,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottUpwardSlider.setRange (0.0, 1.0, 0.01);
     ottUpwardSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     ottUpwardSlider.setPopupDisplayEnabled (true, false, this);
-    ottUpwardSlider.setTextValueSuffix (" Upward");
+    ottUpwardSlider.setTextValueSuffix (" upward");
     ottUpwardSlider.setValue (processorRef.ottUpward);
     ottUpwardSlider.setBounds (140, 30, 50, 50);
     ottUpwardSlider.addListener (this);
@@ -75,7 +75,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottDownwardSlider.setRange (0.0, 1.0, 0.01);
     ottDownwardSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     ottDownwardSlider.setPopupDisplayEnabled (true, false, this);
-    ottDownwardSlider.setTextValueSuffix (" Downward");
+    ottDownwardSlider.setTextValueSuffix (" downward");
     ottDownwardSlider.setValue (processorRef.ottDownward);
     ottDownwardSlider.setBounds (200, 30, 50, 50);
     ottDownwardSlider.addListener (this);
@@ -92,7 +92,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottLowGainSlider.setRange (-24.0, 24.0, 0.1);
     ottLowGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     ottLowGainSlider.setPopupDisplayEnabled (true, false, this);
-    ottLowGainSlider.setTextValueSuffix (" Low dB");
+    ottLowGainSlider.setTextValueSuffix (" dB");
     ottLowGainSlider.setValue (processorRef.lowGainDb);
     ottLowGainSlider.setBounds (260, 30, 50, 50);
     ottLowGainSlider.addListener (this);
@@ -109,7 +109,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottMidGainSlider.setRange (-24.0, 24.0, 0.1);
     ottMidGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     ottMidGainSlider.setPopupDisplayEnabled (true, false, this);
-    ottMidGainSlider.setTextValueSuffix (" Mid dB");
+    ottMidGainSlider.setTextValueSuffix (" dB");
     ottMidGainSlider.setValue (processorRef.midGainDb);
     ottMidGainSlider.setBounds (320, 30, 50, 50);
     ottMidGainSlider.addListener (this);
@@ -126,7 +126,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottHighGainSlider.setRange (-24.0, 24.0, 0.1);
     ottHighGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     ottHighGainSlider.setPopupDisplayEnabled (true, false, this);
-    ottHighGainSlider.setTextValueSuffix (" High dB");
+    ottHighGainSlider.setTextValueSuffix (" dB");
     ottHighGainSlider.setValue (processorRef.highGainDb);
     ottHighGainSlider.setBounds (380, 30, 50, 50);
     ottHighGainSlider.addListener (this);
@@ -143,7 +143,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottInGainSlider.setRange (-24.0, 24.0, 0.1);
     ottInGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     ottInGainSlider.setPopupDisplayEnabled (true, false, this);
-    ottInGainSlider.setTextValueSuffix (" In dB");
+    ottInGainSlider.setTextValueSuffix (" dB");
     ottInGainSlider.setValue (processorRef.inputGainDb);
     ottInGainSlider.setBounds (440, 30, 50, 50);
     ottInGainSlider.addListener (this);
@@ -160,7 +160,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     ottOutGainSlider.setRange (-24.0, 24.0, 0.1);
     ottOutGainSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     ottOutGainSlider.setPopupDisplayEnabled (true, false, this);
-    ottOutGainSlider.setTextValueSuffix (" Out dB");
+    ottOutGainSlider.setTextValueSuffix (" dB");
     ottOutGainSlider.setValue (processorRef.outputGainDb);
     ottOutGainSlider.setBounds (500, 30, 50, 50);
     ottOutGainSlider.addListener (this);
@@ -197,7 +197,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     delayFeedbackSlider.setRange (0.0, 0.9, 0.01);
     delayFeedbackSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     delayFeedbackSlider.setPopupDisplayEnabled (true, false, this);
-    delayFeedbackSlider.setTextValueSuffix (" Feedback");
+    delayFeedbackSlider.setTextValueSuffix (" feedback");
     delayFeedbackSlider.setValue (processorRef.delayFeedback);
     delayFeedbackSlider.setBounds (80, 130, 50, 50);
     delayFeedbackSlider.addListener (this);
@@ -214,7 +214,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     delayMixSlider.setRange (0.0, 1.0, 0.01);
     delayMixSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     delayMixSlider.setPopupDisplayEnabled (true, false, this);
-    delayMixSlider.setTextValueSuffix (" Mix");
+    delayMixSlider.setTextValueSuffix (" mix");
     delayMixSlider.setValue (processorRef.delayMix);
     delayMixSlider.setBounds (140, 130, 50, 50);
     delayMixSlider.addListener (this);
@@ -234,16 +234,51 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     numOttDelayChainsSlider.setRange (1.0, (double) AudioPluginAudioProcessor::maxOttDelayChains, 1.0);
     numOttDelayChainsSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     numOttDelayChainsSlider.setPopupDisplayEnabled (true, false, this);
-    numOttDelayChainsSlider.setTextValueSuffix (" Chains");
+    numOttDelayChainsSlider.setTextValueSuffix (" chains");
     numOttDelayChainsSlider.setValue (processorRef.numOttDelayChains);
     numOttDelayChainsSlider.setBounds (20, 210, 50, 50);
     numOttDelayChainsSlider.addListener (this);
     addAndMakeVisible (&numOttDelayChainsSlider);
+
+    //==============================================================================
+    // Limiter (fourth row)
+
+    // Threshold Label
+    limiterThresholdLabel.setText ("Threshold", juce::dontSendNotification);
+    limiterThresholdLabel.setJustificationType (juce::Justification::centred);
+    limiterThresholdLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    limiterThresholdLabel.setBounds (20, 278, 50, 18);
+    addAndMakeVisible (&limiterThresholdLabel);
+    // Threshold Label
+    limiterThresholdSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    limiterThresholdSlider.setRange (-24.0, 0.0, 0.1);
+    limiterThresholdSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    limiterThresholdSlider.setPopupDisplayEnabled (true, false, this);
+    limiterThresholdSlider.setTextValueSuffix (" dB");
+    limiterThresholdSlider.setValue (processorRef.limiterThresholdDb);
+    limiterThresholdSlider.setBounds (20, 300, 50, 50);
+    limiterThresholdSlider.addListener (this);
+    addAndMakeVisible (&limiterThresholdSlider);
+
+    // Release Label
+    limiterReleaseLabel.setText ("Release", juce::dontSendNotification);
+    limiterReleaseLabel.setJustificationType (juce::Justification::centred);
+    limiterReleaseLabel.setFont (juce::Font(juce::FontOptions(12.0f)));
+    limiterReleaseLabel.setBounds (80, 278, 50, 18);
+    addAndMakeVisible (&limiterReleaseLabel);
+    // Release Label
+    limiterReleaseSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    limiterReleaseSlider.setRange (1.0, 500.0, 1.0);
+    limiterReleaseSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
+    limiterReleaseSlider.setPopupDisplayEnabled (true, false, this);
+    limiterReleaseSlider.setTextValueSuffix (" ms");
+    limiterReleaseSlider.setValue (processorRef.limiterReleaseMs);
+    limiterReleaseSlider.setBounds (80, 300, 50, 50);
+    limiterReleaseSlider.addListener (this);
+    addAndMakeVisible (&limiterReleaseSlider);
 }
 
-AudioPluginAudioProcessorEditor::~AudioPluginAudioProcessorEditor()
-{
-}
+AudioPluginAudioProcessorEditor::~AudioPluginAudioProcessorEditor() {}
 
 //==============================================================================
 void AudioPluginAudioProcessorEditor::paint (juce::Graphics& g)
@@ -286,4 +321,8 @@ void AudioPluginAudioProcessorEditor::sliderValueChanged (juce::Slider *slider)
 
     // OttDelayChain
     processorRef.numOttDelayChains = static_cast<int> (numOttDelayChainsSlider.getValue());
+
+    // Limiter
+    processorRef.limiterThresholdDb = static_cast<int> (limiterThresholdSlider.getValue());
+    processorRef.limiterReleaseMs = static_cast<int> (limiterReleaseSlider.getValue());
 }

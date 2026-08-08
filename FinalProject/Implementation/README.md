@@ -7,10 +7,10 @@ Aug 4-6:
 
 Aug 7-9:
 7
-- [x] Add GUI parameter sliders
+- [x] Add all GUI parameter sliders
 - [x] Verify parameter updates during real-time playback
 - [x] Test sequential processing with multiple effect chains
-- [ ] Add parameter smoothing
+- [ ] Add all parameter smoothing
 - [ ] Test parameter ranges
 - [ ] Avoid audio dropouts and unstable output
 

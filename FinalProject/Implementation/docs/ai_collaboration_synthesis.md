@@ -13,7 +13,7 @@ Create `docs/ai_collaboration_synthesis.md` with:
 ## Critical Learning Moments
 Document 3-5 instances where AI collaboration led to breakthrough understanding:
 
-### Case 1: `const` vs. `constexpr`
+### Exchange 1: `const` vs. `constexpr`
 #### Concept 
 I wanted to understand the need of `constexpr`.
 
@@ -53,7 +53,7 @@ There were one error message and one warning in total:
 The warning here is obvious because the function was defined without first declaring it, and it is unrelated to `const` or `constexpr`. The error shows `constexpr` variable `b` fails to compile because `runtimeValue` isn't known until runtime. There is no error message about `const` variable `a`. This indicates that it compiles fine since `const` does not need to know the value at compile time.
 
 
-### Case 2: DelayLine Parameter Smoothing
+### Exchange 2: DelayLine Parameter Smoothing
 #### Concept
 I wanted to understand why the output of my plugin produced such harsh artifacts (`test_9_piano_mudpie_delayTimeAutomation1.wav`).
 

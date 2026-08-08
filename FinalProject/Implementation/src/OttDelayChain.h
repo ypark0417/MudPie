@@ -10,9 +10,9 @@
     This exists so PluginProcessor can run a user-configurable number of these in series
         - chain 1 -> chain 2 -> chain 3 -> ...
 
-    Values of all macro parameters are shared every chain instance
+    Values of all parameters are shared every chain instance
         - ottDepth / ottTime / ottUpward / ottDownward / ottLowGain / ottMidGain / ottHighGain / inputGainDb / outputGainDb
-        - delayTimeMs/delayFeedback/delayMix
+        - delayTimeMs / delayFeedback / delayMix
 */
 
 class OttDelayChain {

@@ -64,7 +64,7 @@ public:
     float delayMix = 0.5f;          // 0-1; clamped in setMix()
 
     // Limiter
-    float limiterThresholdDb = -0.5f; // dB; ceiling
+    float limiterThresholdDb = -1.0f; // dB; ceiling
     float limiterReleaseMs = 50.0f;   // ms; release of the limiter's gain reduction
 
     // OttDelayChain

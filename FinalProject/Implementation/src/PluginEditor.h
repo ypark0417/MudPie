@@ -73,6 +73,12 @@ private:
     //==============================================================================
     // Limiter Parameters
 
+    juce::Label limiterThresholdLabel;
+    juce::Slider limiterThresholdSlider;
 
+    juce::Label limiterReleaseLabel;
+    juce::Slider limiterReleaseSlider;
+
+    //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AudioPluginAudioProcessorEditor)
 };
