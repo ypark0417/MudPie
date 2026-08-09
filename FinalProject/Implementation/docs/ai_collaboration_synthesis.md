@@ -1,7 +1,7 @@
 # AI Collaboration Synthesis
 
 ## Development Statistics
-- Total AI interactions: 105
+- Total AI interactions: 119
 - Code directly from AI: 26%
 - Code inspired but modified: 70%
 - Concepts learned through AI:
@@ -15,10 +15,14 @@
     - `juce::dsp::Gain`
     - `const` vs. `constexpr`
     - Relationship between GUI & Audio Thread
+    - How to use Activity Monitor and XCode to test performance metrics
+    - Optimization strategies
+    - Ternary operator (`? :`)
 
 ---
 
 ## Critical Learning Moments
+
 ### Exchange 1: `const` vs. `constexpr`
 #### Concept 
 I wanted to understand the need of `constexpr`.
@@ -160,6 +164,7 @@ The "Audio thread" and "GUI thread" lines print two different thread ID numbers 
 ---
 
 ## AI Limitations Discovered
+
 ### Limitation 1: Incorrect DSP approach
 #### Identified Failure
 I prompted AI to produce code for the implementation of `OttDelayChain`, and I noticed an incorrect DSP approach. In my origianl code without the `OttDelayChain` implementation, the processing signal flow was Inupt Gain → OTT → Output Gain → Delay:
@@ -233,6 +238,7 @@ I pushed back about this to AI and at first it argued that there was nothing wro
 ---
 
 ## Learning Reflection
+
 The way I used AI assistance changed as I became more familiar with using it and the material that I was using it for. At first, I asked a lot of conceptual questions about DSP algorithms because I needed to understand how they worked before I could imagine implementing them. In the middle of the project, I used AI more for debugging and figuring out why something was not working. Later, my questions were focused more on specific things I wanted to implement, such as parameter smoothing. I also started to doubt it and push back on its answers more after noticing its mistakes. I learned to be more specific about exactly what I was confused about or what was not working when prompting to increase efficiency. I also made a habit of reading through the code and understanding it before using it, and modify it to make it easier for me to understand instead of directly copying and pasting it. This helped me maintain a balance between AI assistance and understanding the code myself.
 
 For future students, I would recommend asking specific questions and giving as much relevant context as possible, with clear intention. The more clearly you explain what you are trying to do and what you are confused about, the more useful the response tends to be. I also recommend not simply copying and pasting AI-generated code. Even typing the code yourself can make you slow down and think about what each part is doing. Most importantly, always verify the answers and question them. AI is weak in choosing readable variable names, giving appropriate parameter values, and understanding the audio part of things, it can even be completely wrong.

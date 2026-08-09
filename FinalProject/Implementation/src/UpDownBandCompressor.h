@@ -1,5 +1,6 @@
 #pragma once
 #include <juce_dsp/juce_dsp.h>
+#include <cmath>
 
 /* Note:
     Applies simultaneous upward and downward compression around a single threshold:
@@ -40,6 +41,13 @@ private:
     juce::SmoothedValue<float> downRatioSmoothed { 6.0f };  // literal ratio unit
     juce::SmoothedValue<float> depthSmoothed { 0.5f };      // mix percentage
 
+    // Linear Threshold
+    float thresholdLinear = juce::Decibels::decibelsToGain(threshold);
+
+    // Envelope floor to prevent divide by zero
+    static constexpr float envelopeFloor = 0.00001f;     // -100 dB
+
+    // Smoothing time
     static constexpr double ottSmoothingSeconds = 0.02;     // 20 ms glide
 
 public:
@@ -83,6 +91,12 @@ public:
         downRatioSmoothed = juce::jmax(1.0f, ratio);
     }
 
+    // Linear threshold computed only here, not per sample
+    void setLinearThreshold(float thresh) {
+        threshold = thresh;
+        thresholdLinear = juce::Decibels::decibelsToGain(threshold);
+    }
+
     // process(): runs the up/down compression formula on every sample of the given audio block
     template <typename ProcessContext>
     void process(const ProcessContext& context) {
@@ -113,26 +127,21 @@ public:
                 // Detect linear envelope level
                 // BallisticsFilter does the rectify + attack/release smoothing
                 float envelopeLinear = ballistics.processSample((int)channel, inputSample);
+                // Avoid divide by zero
+                float safeEnvelope = juce::jmax(envelopeLinear, envelopeFloor);
 
-                // Convert envelope level to dB
-                float envelopeDb = juce::Decibels::gainToDecibels(envelopeLinear, -100.0f);
-
-                // Compute up/down gain compared to threshold
-                float gainDb;
-                if (envelopeDb > threshold) {
-                    // downward: pull loud content back toward the threshold
-                    gainDb = (threshold - envelopeDb) * (1.0f - 1.0f / currentDownRatio);
-                }
-                else {
-                    // upward: pull quiet content up toward the threshold
-                    gainDb = (threshold - envelopeDb) * (1.0f - 1.0f / currentUpRatio);
-                }
-
-                // Scale gain value by depth
-                gainDb *= currentDepth;
+                // Compute up/down gain compared to threshold directly in linear domain
+                // ratio and depth scaling folded into a single exponent so the whold gain computation is just one pow()
+                float gainLinear = std::pow(
+                    thresholdLinear / safeEnvelope,
+                    (safeEnvelope > thresholdLinear
+                        ? (1.0f - 1.0f / currentDownRatio)
+                        : (1.0f - 1.0f / currentUpRatio))
+                    * currentDepth
+                );
 
                 // Apply gain
-                out[sample] = inputSample * juce::Decibels::decibelsToGain(gainDb);
+                out[sample] = inputSample * gainLinear;
             }
         }
     }

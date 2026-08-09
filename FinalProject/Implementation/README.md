@@ -12,18 +12,16 @@ Aug
 - [x] Test sequential processing with multiple effect chains
 - [x] Add all parameter smoothing
 - [x] Test parameter ranges
-- [ ] Document tests and AI Conversation Log
+- [x] Document tests and AI Conversation Log
 9
-- [ ] Performance Analysis
+- [x] Performance Analysis
+- [ ] Complete all documentation
 - [ ] Complete detailed code comments
 - [ ] Record demos
-- [ ] Complete all documentation
 - [ ] Presentation prep
 
 Note:
 - Latency measurement: juce::Time (getUTCOffsetSeconds)
-- AudioPluginHost for CPU measurement
-
 
 # User Manual
 
@@ -81,7 +79,9 @@ UI
 - enable typing in the values
 
 No smoothing for chain count
-- Has clicks and sometimes drops out when changing value
+- Has clicks and sometimes drops out when changin value
+
+High CPU Usage
 
 
 ---
@@ -126,13 +126,13 @@ void processReverb(AudioBuffer& input, AudioBuffer& output, int numSamples);
 
 ### Part G: Files Checklist
 
-- [ ] Source code (all .h/.cpp files)
-- [ ] Build configuration (CMakeLists.txt or equivalent)
+- [x] Source code (all .h/.cpp files)
+- [x] Build configuration (CMakeLists.txt or equivalent)
 - [ ] README.md (user manual)
 - [ ] DESIGN.md (technical documentation)
 - [ ] Presentation slides
 - [ ] Demo audio files (minimum 3)
-- [ ] AI collaboration synthesis
+- [x] AI collaboration synthesis
 
 
 ## Submission Guidelines

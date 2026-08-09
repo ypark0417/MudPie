@@ -32,20 +32,154 @@ Include at least 5 significant decisions.
 ---
 
 ## Performance Analysis
-- CPU usage at various buffer sizes
-- Memory footprint
-- Optimization attempts and results
-- Profiling data (if available)
+
+#### Test environment
+- Processor 2.3 GHz Quad-Core Intel Core i5
+- Graphics Intel Iris Plus Graphics 655 1536 MB
+- Memory 16 GB 2133 MHz LPDDR3
+- macOS Sequoia 15.7.7
+- DAW: Ableton Live 12 Suite 12.3
+
+#### Control Variables
+- Only Visual Studio Code and Ableton opened
+- MacBook plugged into AC power for all runs
+- Only the track with audio input enabled
+- Only one MudPie plugin loaded
+- All parameters are in their default values defined in `PluginProcessor.h`, unless mentioned otherwise
+- All plugin parameters left static during measurement
+- Same fixed audio source for every run (StatusReport/audio/input/piano.wav)
 
 ### CPU Usage
+- CPU reading source: Ableton's CPU meter
+- Maximum (7) OttDelayChain chain count
+
+#### Test result (min-max%)
+- 512 samples: 39-46%
+- 256 samples: 39-46%
+- 128 samples: 42-48%
+- 64 samples: 44-51%
+- 32 samples: 49-53%
+    - Has audible pops
+
 ### Memory footprint
-### Optimization
-- 
+- Memory footprint reading source: Activity Monitor
+
+#### Test result
+- MudPie unloaded: 991.0 MB
+- MudPie loaded: 994.3 MB
+
+- Playback with:
+    - Chain count 1: 1015.0 MB
+    - Chain count 2: 1015.0 MB
+    - Chain count 3: 1014.9 MB
+    - Chain count 4: 1012.8 MB
+    - Chain count 5: 1015.0 MB
+    - Chain count 6: 1016.3 MB
+    - Chain count 7: 1020.9 MB
+
 ### Profiling data
+- Profiling data reading source: Instruments (XCode)
+
+#### Test Result (Heaviest Call Path)
+- `JuceVST3Component::process` — Weight: 42.5% (4.95 s), Self Weight: 0 s
+- `JuceVST3Component::processAudio<float>` — Weight: 42.5% (4.94 s), Self Weight: 4 ms
+- `AudioPluginAudioProcessor::processBlock` — Weight: 42.0% (4.88 s), Self Weight: 2 ms
+    - 186: `chains[(size_t)i].process(context);`
+- `OttDelayChain::process` — Weight: 40.3% (4.68 s), Self Weight: 26 ms
+    - 119: `ottCompressor.process(context);`
+- `OttCompressor::process` — Weight: 34.4% (4.00 s), Self Weight: 103 ms
+    - 182: `midHighLP.process(cntxt);`
+- `UpDownBandCompressor::process` — Weight: 17.6% (2.05 s), Self Weight: 285 ms
+    - 135: `out[sample] = inputSample * juce::Decibels::decibelsToGain(gainDb);`
+- `Decibels::decibelsToGain<float>` — Weight: 5.1% (596 ms), Self Weight: 73 ms
+
+#### Interpretation
+`UpDownBandCompressor::process` has the largest self-weight. Its heaviest line calls `decibelsToGain`, which itself shows another 73 ms of self-weight. This indicates that the per-sample dB-to-linear conversion, which runs once per sample per channel per band per chain, would benefit from optimization.
+
+### Optimization Attempt
+The optimization target identified in the profiling data test originally computed in this flow:
+```text
+Convert envelope linear level to dB (log)
+       ↓
+Compute up/down gain
+       ↓
+Multiply gain value by depth
+       ↓
+Apply gain by converting dB to linear (pow)
+```
+The linear <-> dB conversion is redundant. We can instead do:
+```text
+Convert threshold to linear once (on setThreshold(), not per-sample)
+       ↓
+Compare envelope directly in linear domain (no log)
+       ↓
+Apply gain via one pow() call; ratio and depth folded into a single exponent (pow)
+```
+This drops the log calculation, and only calls one pow calculation.
+
+#### Code Change
+Before:
+```cpp
+// Detect linear envelope level
+float envelopeLinear = ballistics.processSample((int)channel, inputSample);
+// Convert envelope level to dB
+float envelopeDb = juce::Decibels::gainToDecibels(envelopeLinear, -100.0f);
+
+// Compute up/down gain compared to threshold
+float gainDb;
+if (envelopeDb > threshold) {
+    // downward: pull loud content back toward the threshold
+    gainDb = (threshold - envelopeDb) * (1.0f - 1.0f / currentDownRatio);
+} else {
+    // upward: pull quiet content up toward the threshold
+    gainDb = (threshold - envelopeDb) * (1.0f - 1.0f / currentUpRatio);
+}
+
+// Scale gain value by depth
+gainDb *= currentDepth;
+
+// Apply gain
+out[sample] = inputSample * juce::Decibels::decibelsToGain(gainDb);
+```
+
+After:
+```cpp
+// Detect linear envelope level
+float envelopeLinear = ballistics.processSample((int)channel, inputSample);
+// Avoid divide by zero
+float safeEnvelope = juce::jmax(envelopeLinear, envelopeFloor);
+
+// Compute up/down gain compared to threshold directly in linear domain
+// ratio and depth scaling folded into a single exponent so the whold gain computation is just one pow()
+float gainLinear = std::pow(
+    thresholdLinear / safeEnvelope,
+    (safeEnvelope > thresholdLinear
+        ? (1.0f - 1.0f / currentDownRatio)
+        : (1.0f - 1.0f / currentUpRatio))
+    * currentDepth
+);
+
+// Apply gain
+out[sample] = inputSample * gainLinear;
+```
+
+#### Test Result (Heaviest Call Path after optimization)
+- `JuceVST3Component::process` — Weight: 38.5% (3.75 s), Self Weight: 0 s
+- `JuceVST3Component::processAudio<float>` — Weight: 38.4% (3.75 s), Self Weight: 1 ms
+- `AudioPluginAudioProcessor::processBlock` — Weight: 38.2% (3.72 s), Self Weight: 0 ms
+- `OttDelayChain::process` — Weight: 36.3% (3.54 s), Self Weight: 32 ms
+- `OttCompressor::process` — Weight: 30.5% (2.98 s), Self Weight: 57 ms
+- `UpDownBandCompressor::process` — Weight: 15.4% (1.50 s), Self Weight: 214 ms
+
+Interpretation:
+- `UpDownBandCompressor::process`'s self weight droped from 285 ms to 214 ms (−71 ms)
+- `Decibels::decibelsToGain`'s 73 ms self weight is gone entirely
+- The functions above it also used less CPU. For example, `JuceVST3Component::process` dropped from 42.5% to 38.5%, which shows that the overall processing became more efficient.
 
 ---
 
 ## Testing Strategy
+
 ### Test 6 (Test number continues from StatusReport)
 **Test Executed:** This was a test with only the limiter. Intentionally increased the input gain to +5.0 dB, so it was peaking at +4.99 dB, resulting in clipping artifacts. The audio before the limiter: `test_6_piano_limiter_before.wav`   
 **Test Audio Results:** `test_6_piano_limiter_after.wav` It was confirmed in the DAW that it was no longer peaking above 0 dB, and the clipping artifacts were no longer audible.  
@@ -153,6 +287,7 @@ I have also identified a remaining problem to solve: audio dropouts when changin
 ---
 
 ## Code Walkthrough
+
 Select 2-3 critical code sections and explain:
 - Why this approach was chosen
 - How it handles edge cases
