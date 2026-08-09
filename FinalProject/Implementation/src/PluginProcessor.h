@@ -69,7 +69,7 @@ public:
 
     // OttDelayChain
     int numOttDelayChains = 3;
-    static constexpr int maxOttDelayChains = 10;
+    static constexpr int maxOttDelayChains = 7;
     
 private:
     //==============================================================================

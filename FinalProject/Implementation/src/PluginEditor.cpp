@@ -231,7 +231,7 @@ AudioPluginAudioProcessorEditor::AudioPluginAudioProcessorEditor (AudioPluginAud
     addAndMakeVisible (&numOttDelayChainsLabel);
     // Chain Count Slider
     numOttDelayChainsSlider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-    numOttDelayChainsSlider.setRange (1.0, (double) AudioPluginAudioProcessor::maxOttDelayChains, 1.0);
+    numOttDelayChainsSlider.setRange (1.0, (double)AudioPluginAudioProcessor::maxOttDelayChains, 1.0);
     numOttDelayChainsSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 90, 0);
     numOttDelayChainsSlider.setPopupDisplayEnabled (true, false, this);
     numOttDelayChainsSlider.setTextValueSuffix (" chains");

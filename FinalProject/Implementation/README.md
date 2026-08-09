@@ -5,23 +5,20 @@ Aug 4-6:
 - [x] Limit the maximum chain count
 - [x] Connect all DSP components
 
-Aug 7-9:
-7
+Aug
+7-8
 - [x] Add all GUI parameter sliders
 - [x] Verify parameter updates during real-time playback
 - [x] Test sequential processing with multiple effect chains
 - [x] Add all parameter smoothing
-- [ ] Test parameter ranges
-- [ ] Avoid audio dropouts and unstable output
-
-8
-- [ ] Optimize CPU usage
-- [ ] Complete and organize code comments
+- [x] Test parameter ranges
 - [ ] Document tests and AI Conversation Log
-
-Aug 10-11:
+9
+- [ ] Performance Analysis
+- [ ] Complete detailed code comments
+- [ ] Record demos
+- [ ] Complete all documentation
 - [ ] Presentation prep
-
 
 Note:
 - Latency measurement: juce::Time (getUTCOffsetSeconds)
@@ -81,9 +78,10 @@ On/Off
 UI
 - when the knobs are double clicked, I want the parameters to snap back to default values
 - make it loot pretty
+- enable typing in the values
 
 No smoothing for chain count
-- Has clicks when changing
+- Has clicks and sometimes drops out when changing value
 
 
 ---

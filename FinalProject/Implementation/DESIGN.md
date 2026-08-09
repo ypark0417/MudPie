@@ -46,14 +46,7 @@ Include at least 5 significant decisions.
 ---
 
 ## Testing Strategy
-- Unit tests implemented
-- Audio quality verification methods
-- Edge case handling
-- Performance benchmarks
-
-- Separate testing for each effect
-
-### Test 6
+### Test 6 (Test number continues from StatusReport)
 **Test Executed:** This was a test with only the limiter. Intentionally increased the input gain to +5.0 dB, so it was peaking at +4.99 dB, resulting in clipping artifacts. The audio before the limiter: `test_6_piano_limiter_before.wav`   
 **Test Audio Results:** `test_6_piano_limiter_after.wav` It was confirmed in the DAW that it was no longer peaking above 0 dB, and the clipping artifacts were no longer audible.  
 
@@ -126,8 +119,36 @@ static constexpr int maxOttDelayChains = 10;
 **Test Audio Results:** `test_10_piano_mudpie_delayTimeAutomation_smoothed.wav` Now there are no audible artifacts, and it is much cleaner and pleasant to listen to.
 
 ### Test 11
-**Test Executed:** This was a test with the entire chain, checking if all the parameter ranges were valid.
-**Test Audio Results:** 
+**Test Executed:** This was a test with the entire chain. I auditioned all 15 GUI parameters by sweeping each slider from minimum to maximum during real-time playback, listening for whether each end of the range sounds valid or musically useful.   
+**Test Audio Results:** `test_11_piano_mudpie_parameterRange.wav`   
+OTT
+- ottDepth: Audibly meaningful difference from mininum to maxinum
+- ottTime: A bit hard to tell the difference from minimum to maximum, but still audible
+- ottUpward: Audibly meaningful difference from mininum to maxinum
+- ottDownward: Audibly meaningful difference from mininum to maxinum
+- lowGainDb: Audibly meaningful difference from mininum to maxinum
+- midGainDb: Audibly meaningful difference from mininum to maxinum
+- highGainDb: Audibly meaningful difference from mininum to maxinum
+- inputGainDb: Audibly meaningful difference from mininum to maxinum
+- outputGainDb: Audibly meaningful difference from mininum to maxinum. Can still hear the output at minimum. Would it be better to have no sound when minimum? 
+
+Delay
+- delayTimeMs: Audibly meaningful difference from mininum to maxinum
+- delayFeedback: Audibly meaningful difference from mininum to maxinum
+- delayMix: Audibly meaningful difference from mininum to maxinum
+
+Limiter
+- limiterThresholdDb: Audibly meaningful difference from mininum to maxinum
+- limiterReleaseMs: Audibly meaningful difference from mininum to maxinum. Harsh artifacts when release is shorter, but this was expected and I want to leave it as is and let users have this option.
+
+OttDelayChain
+- numOttDelayChains: Audio drops out when changing value. Harder to tell the difference above 5.
+
+Based on the test, I have decided to change the range of `numOttDelayChains`to 1 ~ 7. It is not until 5 because you can still hear a slight difference until 7, and above that is much harder to tell.
+
+For `outputGainDb`, I think this gain knob does not need to reach silence at minimum since its job is to simply control gain after each chain's OTT processing. For total silence, it would be better to have a macro output gain knob at the very end of the entire process, after the limiter.
+
+I have also identified a remaining problem to solve: audio dropouts when changing `numOttDelayChains` value.
 
 ---
 

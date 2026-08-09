@@ -1,18 +1,24 @@
 # AI Collaboration Synthesis
 
-Create `docs/ai_collaboration_synthesis.md` with:
-
-## Development Statistics**
-- Total AI interactions: ___
-- Code directly from AI: ___%
-- Code inspired but modified: ___%
-- Concepts learned through AI: [list]
+## Development Statistics
+- Total AI interactions: 105
+- Code directly from AI: 26%
+- Code inspired but modified: 70%
+- Concepts learned through AI:
+    - OTT Compressor algorithm
+    - Feedback Delay algorithm
+    - Limiter algorithm
+    - `juce::dsp::DelayLine`
+    - `juce::dsp::LinkwitzRileyFilter`
+    - `juce::dsp::BallisticsFilter`
+    - `juce::SmoothedValue`
+    - `juce::dsp::Gain`
+    - `const` vs. `constexpr`
+    - Relationship between GUI & Audio Thread
 
 ---
 
 ## Critical Learning Moments
-Document 3-5 instances where AI collaboration led to breakthrough understanding:
-
 ### Exchange 1: `const` vs. `constexpr`
 #### Concept 
 I wanted to understand the need of `constexpr`.
@@ -99,7 +105,7 @@ In the JUCE documentation, under "juce::dsp::DelayLine< SampleType, Interpolatio
 I have conducted a test (Test 10) with delay time smoothing implemented, and the output (`test_10_piano_mudpie_delayTimeAutomation_smoothed.wav`) was much cleaner without the artifacts.
 
 
-### Exchange 3: Relationship of GUI & Audio Thread
+### Exchange 3: Relationship between GUI & Audio Thread
 #### Concept
 I wanted to gain a more precise understanding of the relationship between the GUI thread and audio thread.
 
@@ -154,12 +160,7 @@ The "Audio thread" and "GUI thread" lines print two different thread ID numbers 
 ---
 
 ## AI Limitations Discovered
-- Where AI suggestions failed for audio programming
-- Real-time constraints AI didn't consider
-- Incorrect DSP mathematics or approaches
-
 ### Limitation 1: Incorrect DSP approach
-
 #### Identified Failure
 I prompted AI to produce code for the implementation of `OttDelayChain`, and I noticed an incorrect DSP approach. In my origianl code without the `OttDelayChain` implementation, the processing signal flow was Inupt Gain → OTT → Output Gain → Delay:
 ```cpp
@@ -232,16 +233,8 @@ I pushed back about this to AI and at first it argued that there was nothing wro
 ---
 
 ## Learning Reflection
-- How AI assistance evolved throughout project
-- Balance achieved between assistance and understanding
-- Recommendations for future students
-    - Sometimes doesn't name variables logically
-    - parameter values may not be appropriate
-    - Can be completely wrong sometimes
-        - Always verify, push back and doubt its response
-    - ChatGPT
-        - Better at explaining general concepts in a easier way
-        - Less precise
-    - Claude
-        - Better at explaining concepts in more detail with more precise vocabulary, but this means it can be harder to understand
-        - Better at coding in general, but it can over-program sometimes and make things more complicated than it actually is and confuse you
+The way I used AI assistance changed as I became more familiar with using it and the material that I was using it for. At first, I asked a lot of conceptual questions about DSP algorithms because I needed to understand how they worked before I could imagine implementing them. In the middle of the project, I used AI more for debugging and figuring out why something was not working. Later, my questions were focused more on specific things I wanted to implement, such as parameter smoothing. I also started to doubt it and push back on its answers more after noticing its mistakes. I learned to be more specific about exactly what I was confused about or what was not working when prompting to increase efficiency. I also made a habit of reading through the code and understanding it before using it, and modify it to make it easier for me to understand instead of directly copying and pasting it. This helped me maintain a balance between AI assistance and understanding the code myself.
+
+For future students, I would recommend asking specific questions and giving as much relevant context as possible, with clear intention. The more clearly you explain what you are trying to do and what you are confused about, the more useful the response tends to be. I also recommend not simply copying and pasting AI-generated code. Even typing the code yourself can make you slow down and think about what each part is doing. Most importantly, always verify the answers and question them. AI is weak in choosing readable variable names, giving appropriate parameter values, and understanding the audio part of things, it can even be completely wrong.
+
+I found that ChatGPT (GPT-5.6 Luna) was better at explaining general concepts in an easier way, while Claude (Sonnet 5) was better at explaining concepts with more detailed and precise vocabulary, although that could sometimes make it harder to follow. Claude also seemed stronger at coding, but it sometimes over-programmed things and made simple solutions more complicated than they needed to be. I think AI can be very helpful if you use it wisely. Understanding its weakness and learning to question it is just as important as learning how to use it.
