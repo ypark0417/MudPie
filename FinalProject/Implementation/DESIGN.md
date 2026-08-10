@@ -321,7 +321,7 @@ out[sample] = inputSample * gainLinear;
 - `UpDownBandCompressor::process` — Weight: 15.4% (1.50 s), Self Weight: 214 ms
 
 Interpretation:
-- `UpDownBandCompressor::process`'s self weight droped from 285 ms to 214 ms (−71 ms)
+- `UpDownBandCompressor::process`'s self weight dropped from 285 ms to 214 ms (−71 ms)
 - `Decibels::decibelsToGain`'s 73 ms self weight is gone entirely
 - The functions above it also used less CPU. For example, `JuceVST3Component::process` dropped from 42.5% to 38.5%, which shows that the overall processing became more efficient.
 

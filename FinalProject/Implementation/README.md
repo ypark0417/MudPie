@@ -6,12 +6,12 @@
 *Devour it!*
 
 #### Description
-MudPie is a real-time audio effect plugin designed to simplify the "mud pie" sound design technique, which is based on stacking multiple OTT compressors and delays. Instead of manually creating and managing many individual effect chains, users can build multiple stages of OTT -> Delay processing within a single plugin. The plugin also includes a limiter after the chain to prevent excessive output levels.
+MudPie is a real-time audio effect plugin designed to simplify the "mud pie" sound design technique, based on stacking multiple OTT compressors and delays. Instead of manually creating and managing many individual effect chains, users can build multiple stages of OTT -> Delay processing within a single plugin. The plugin also includes a limiter after the chain to prevent excessive output levels.
 
 #### Key Features
-- 3-band (Low/Mid/High) upward + downward compression per band, mirroring Xfer OTT's control set
+- OTT: 3-band (Low/Mid/High) upward + downward compression per band, mirroring Xfer OTT's control set
 - Feedback delay with wet/dry mix, per chain
-- 1-7 chainable Compressor -> Delay units in series
+- 1-7 chainable OTT -> Delay units in series
 - Output limiter
 - Real-time safe
 
@@ -56,6 +56,9 @@ MudPie is a real-time audio effect plugin designed to simplify the "mud pie" sou
 3. Press play
 
 ### Parameters
+
+<img src="docs/images/mudpie_gui.png" width=600>
+
 #### Default Values
 | Section | Parameter | Default |
 |---|---|---|
@@ -109,23 +112,23 @@ MudPie is a real-time audio effect plugin designed to simplify the "mud pie" sou
 ## Examples
 
 ### Basic Use Case
-1. Used as sound enhancer: Load the plugin on any audio track with default settings, and change the chain count to 1.
-3. Used as mud pie maker: Load the plugin on any audio track with default settings, press play, slowly adjust the Delay Time knob.
+1. Used as sound enhancer: Load the plugin on any audio track with default settings, and change the chain count to 1, feedback to 0, with delay time less than 30 ms.
+2. Used as mud pie maker: Load the plugin on any audio track with default settings, press play, slowly adjust the Delay Time knob.
 
 ### Advanced Features
 - Play with the Upward / Downward knobs. Upward enhances the quieter sounds, Downward pushes down louder sounds.
 - Play with the Low Gain / Mid Gain / High Gain knobs to control frequency content.
+- Play with delay time and feedback amount to create interesting sounds.
 
 ### Audio demos
-- Link to audio demos in `audio/demos/`
+These demos all used the same [input audio file](../StatusReport/audio/input/piano.wav), and each was recorded live in a signle cue.
+- [Used as sound enhancer](audio/demos/demo_1_soundEnhancer.wav)
+- [Used as mud pie maker](audio/demos/demo_2_mudPie.wav)
+- [Used creatively](audio/demos/demo_3_creative.wav)
 
 ---
 
 ## Known Limitations**
-- Current bugs or quirks
-- Performance constraints
-- Platform-specific issues
-- Future improvement areas
 
 #### Limiter Behavior
 - The limiter (`juce::dsp::Limiter`) has a fixed ratio and very fast, non-adjustable attack.
