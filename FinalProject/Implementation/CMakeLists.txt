@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 project(MudPie VERSION 0.0.1)
-# set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_subdirectory(src/JUCE)                      # If you've put JUCE in a subdirectory called JUCE

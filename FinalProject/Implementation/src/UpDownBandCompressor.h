@@ -133,10 +133,9 @@ public:
                 // Compute up/down gain compared to threshold directly in linear domain
                 // ratio and depth scaling folded into a single exponent so the whold gain computation is just one pow()
                 float gainLinear = std::pow(
-                    thresholdLinear / safeEnvelope,
-                    (safeEnvelope > thresholdLinear
-                        ? (1.0f - 1.0f / currentDownRatio)
-                        : (1.0f - 1.0f / currentUpRatio))
+                    thresholdLinear / safeEnvelope, (safeEnvelope > thresholdLinear
+                                                        ? (1.0f - 1.0f / currentDownRatio)
+                                                        : (1.0f - 1.0f / currentUpRatio))
                     * currentDepth
                 );
 
