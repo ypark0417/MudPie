@@ -158,3 +158,4 @@ These demos all used the same [input audio file](../StatusReport/audio/input/pia
 - Investigate how to lower CPU usage especially on high chain counts
 - Custom design for more visually polished GUI
 - Preset save/load system
+- Enable MIDI control
