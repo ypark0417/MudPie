@@ -34,7 +34,7 @@ MudPie is a real-time audio effect plugin designed to simplify the "mud pie" sou
 
 ### Build instructions
 1. Make sure JUCE is present at `src/JUCE` relative to the project root.
-2. Configure from project root `Implementation`
+2. Configure from project root `MudPie`
    ```bash
       cmake -B build
    ```
@@ -121,10 +121,10 @@ MudPie is a real-time audio effect plugin designed to simplify the "mud pie" sou
 - Play with delay time and feedback amount to create interesting sounds.
 
 ### Audio demos
-These demos all used the same [input audio file](../StatusReport/audio/input/piano.wav), and each was recorded live in a signle cue.
-- [Used as sound enhancer](audio/demos/demo_1_soundEnhancer.wav)
-- [Used as mud pie maker](audio/demos/demo_2_mudPie.wav)
-- [Used creatively](audio/demos/demo_3_creative.wav)
+These demos all used the same input audio file, and each was recorded live in a signle cue.
+- [Used as sound enhancer](docs/audio/demos/demo_1_soundEnhancer.wav)
+- [Used as mud pie maker](docs/audio/demos/demo_2_mudPie.wav)
+- [Used creatively](docs/audio/demos/demo_3_creative.wav)
 
 ---
 
