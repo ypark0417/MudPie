@@ -128,7 +128,7 @@ These demos all used the same input audio file, and each was recorded live in a 
 
 ---
 
-## Known Limitations**
+## Known Limitations
 
 #### Limiter Behavior
 - The limiter (`juce::dsp::Limiter`) has a fixed ratio and very fast, non-adjustable attack.
